@@ -1,0 +1,38 @@
+package com.sierra.log_cleansing_tool_backend.utility.error_handler;
+
+public enum ErrorCode {
+
+    // GENERAL 400X
+    INVALID_DATE_FORMAT(4001, "Invalid date format"),
+    UNIDENTIFIED_EXCEPTION(4002, "Unidentified exception"),
+    MISSING_FIELDS(4003, "Invalid fields"),
+    INVALID_UUID(4004, "Invalid uuid"),
+
+
+    // HOME 500X
+    HOME_UUID_IS_REQUIRED(5001, "uuid is required"),
+
+    // TEST 600X
+    GAME_NAME_IS_REQUIRED(6001, "Name is required"),
+
+
+    // NO ERRORs
+    NO_ERROR(200, "Success");
+
+    private final int code;
+    private final String message;
+
+    ErrorCode(int code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
+    public int getCode() {
+        return this.code;
+    }
+
+    public String getMessage() {
+        return this.message;
+    }
+
+}
