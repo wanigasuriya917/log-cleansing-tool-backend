@@ -12,9 +12,6 @@ public enum ErrorCode {
     // HOME 500X
     HOME_UUID_IS_REQUIRED(5001, "uuid is required"),
 
-    // TEST 600X
-    GAME_NAME_IS_REQUIRED(6001, "Name is required"),
-
 
     // NO ERRORs
     NO_ERROR(200, "Success");
