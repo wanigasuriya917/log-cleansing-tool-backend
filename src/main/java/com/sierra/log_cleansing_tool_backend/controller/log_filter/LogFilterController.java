@@ -2,7 +2,8 @@ package com.sierra.log_cleansing_tool_backend.controller.log_filter;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sierra.log_cleansing_tool_backend.models.api_request_models.JLogFilterListRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterListRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.service.log_filter.ILogFilterService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
@@ -37,4 +38,20 @@ public class LogFilterController {
         }
     }
 
+    @GetMapping("/v1/log_filter")
+    public ResponseEntity<Map<String, Object>> getLogFilter(@RequestParam Map<String, Object> parameters) {
+        try {
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            JLogFilterRequestModel logFilterRequestModel = objectMapper.convertValue(parameters, JLogFilterRequestModel.class);
+            if (logFilterRequestModel.id == 0) {
+                return JsonUtil.generateResponseEntity(false, ErrorCode.LOG_FILTER_ID_IS_REQUIRED, null);
+            }
+            ServiceResponseModal response = logFilterService.getLogFilter(logFilterRequestModel);
+            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+        } catch (Exception ex) {
+            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
 }

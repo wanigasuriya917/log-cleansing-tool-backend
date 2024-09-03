@@ -1,14 +1,15 @@
 package com.sierra.log_cleansing_tool_backend.service.log_filter;
 
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterListResponseModel;
-import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.db_models.LogFilter;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.repository.LogFilterRepository;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import org.json.JSONObject;
+import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Sort;
@@ -33,15 +34,36 @@ public class LogFilterService<T> implements ILogFilterService {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-        List<JLogFilterModel> logFilterModels = logFilters.stream()
-                .map(a -> objectMapper.convertValue(a, JLogFilterModel.class))
+        List<JLogFilterResponseModel> logFilterResponseModels = logFilters.stream()
+                .map(a -> objectMapper.convertValue(a, JLogFilterResponseModel.class))
                 .collect(Collectors.toList());
 
         JLogFilterListResponseModel logFilterListResponseModel = new JLogFilterListResponseModel();
-        logFilterListResponseModel.data = logFilterModels;
+        logFilterListResponseModel.data = logFilterResponseModels;
 
         return new ServiceResponseModal(true, logFilterListResponseModel, null, "");
 
+    }
+
+
+    public ServiceResponseModal getLogFilter(JLogFilterRequestModel logFilterRequestModel) {
+
+        try {
+            LogFilter logFilter = logFilterRepository.findByIdAndIsActive(logFilterRequestModel.id, 1);
+            if (logFilter == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_ID.getCode()), ErrorCode.LOG_FILTER_INVALID_ID.getMessage());
+            }
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+            JLogFilterResponseModel logFilterResponseModel = objectMapper.convertValue(logFilter, JLogFilterResponseModel.class);
+
+            return new ServiceResponseModal(true, logFilterResponseModel, null, "");
+
+        } catch (Exception e) {
+            e.fillInStackTrace();
+            return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
+        }
     }
 
 }

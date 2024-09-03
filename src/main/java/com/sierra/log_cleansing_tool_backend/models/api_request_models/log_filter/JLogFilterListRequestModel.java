@@ -1,9 +1,6 @@
-package com.sierra.log_cleansing_tool_backend.models.api_request_models;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
+package com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter;
 
 import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 
 @Valid
 public class JLogFilterListRequestModel {

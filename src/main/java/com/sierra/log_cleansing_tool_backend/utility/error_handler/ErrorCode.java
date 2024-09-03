@@ -12,6 +12,10 @@ public enum ErrorCode {
     // HOME 500X
     HOME_UUID_IS_REQUIRED(5001, "uuid is required"),
 
+    //LOG_FILTER 600X
+    LOG_FILTER_ID_IS_REQUIRED(6001, "id is required"),
+    LOG_FILTER_INVALID_ID(6002, "Invalid id"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");
