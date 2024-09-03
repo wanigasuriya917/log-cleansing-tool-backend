@@ -1,6 +1,7 @@
 package com.sierra.log_cleansing_tool_backend.service.log_filter;
 
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterListResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.db_models.LogFilter;
@@ -34,12 +35,12 @@ public class LogFilterService<T> implements ILogFilterService {
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-        List<JLogFilterResponseModel> logFilterResponseModels = logFilters.stream()
-                .map(a -> objectMapper.convertValue(a, JLogFilterResponseModel.class))
+        List<JLogFilterItemResponseModel> logFilterItemResponseModels = logFilters.stream()
+                .map(a -> objectMapper.convertValue(a, JLogFilterItemResponseModel.class))
                 .collect(Collectors.toList());
 
         JLogFilterListResponseModel logFilterListResponseModel = new JLogFilterListResponseModel();
-        logFilterListResponseModel.data = logFilterResponseModels;
+        logFilterListResponseModel.data = logFilterItemResponseModels;
 
         return new ServiceResponseModal(true, logFilterListResponseModel, null, "");
 

@@ -7,6 +7,6 @@ import java.util.List;
 public class JLogFilterListResponseModel {
 
     @JsonProperty("data")
-    public List<JLogFilterResponseModel> data;
+    public List<JLogFilterItemResponseModel> data;
 
 }
