@@ -24,7 +24,6 @@ public class LogFilterController {
     @Autowired
     ILogFilterService logFilterService;
 
-
     @GetMapping("/v1/log_filters")
     public ResponseEntity<Map<String, Object>> getLogFilters(@RequestParam Map<String, Object> parameters) {
         try {

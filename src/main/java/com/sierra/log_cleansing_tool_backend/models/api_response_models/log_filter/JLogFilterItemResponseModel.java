@@ -1,9 +1,7 @@
 package com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import java.util.Date;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.filter_type.JFilterTypeResponseModel;
 
 public class JLogFilterItemResponseModel {
 
