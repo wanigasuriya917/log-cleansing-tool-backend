@@ -27,11 +27,11 @@ public class LogFilter {
 
     @NonNull
     @Column(name = "log_key")
-    private String log_key;
+    private String logKey;
 
     @NonNull
     @Column(name = "log_value")
-    private String log_value;
+    private String logValue;
 
     @Column(name = "is_active")
     private int isActive = 1;
