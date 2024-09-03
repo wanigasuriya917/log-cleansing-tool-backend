@@ -1,4 +1,4 @@
-package com.sierra.log_cleansing_tool_backend.models.db_models.db_models;
+package com.sierra.log_cleansing_tool_backend.models.db_models;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import org.springframework.lang.NonNull;
 
 import java.util.Date;
-import java.util.Set;
 
 @Data
 @AllArgsConstructor

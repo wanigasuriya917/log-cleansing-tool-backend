@@ -1,4 +1,4 @@
-package com.sierra.log_cleansing_tool_backend.models.db_models.db_models;
+package com.sierra.log_cleansing_tool_backend.models.db_models;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
