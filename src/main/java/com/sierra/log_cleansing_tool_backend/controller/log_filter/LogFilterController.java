@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterCreateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterListRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterUpdateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.service.log_filter.ILogFilterService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
@@ -59,6 +60,19 @@ public class LogFilterController {
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             JLogFilterCreateRequestModel logFilterCreateRequestModel = objectMapper.convertValue(payload, JLogFilterCreateRequestModel.class);
             ServiceResponseModal response = logFilterService.saveLogFilter(logFilterCreateRequestModel);
+            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+        } catch (Exception ex) {
+            return JsonUtil.generateResponseEntity(false,  String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
+
+    @PutMapping("/v1/log_filter")
+    public ResponseEntity<Map<String, Object>> updateLogFilter(@RequestBody Map<String, Object> payload) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            JLogFilterUpdateRequestModel logFilterUpdateRequestModel = objectMapper.convertValue(payload, JLogFilterUpdateRequestModel.class);
+            ServiceResponseModal response = logFilterService.updateLogFilter(logFilterUpdateRequestModel);
             return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
         } catch (Exception ex) {
             return JsonUtil.generateResponseEntity(false,  String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);

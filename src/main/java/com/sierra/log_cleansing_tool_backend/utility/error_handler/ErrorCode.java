@@ -17,6 +17,9 @@ public enum ErrorCode {
     LOG_FILTER_INVALID_ID(6002, "Invalid id"),
     LOG_FILTER_FILTER_TYPE_CODE_IS_REQUIRED(6003, "Filter type code is required"),
     LOG_FILTER_INVALID_FILTER_TYPE_CODE(6004, "Invalid filter type code"),
+    LOG_FILTER_LOG_KEY_IS_REQUIRED(6005, "Log key is required"),
+    LOG_FILTER_LOG_VALUE_IS_REQUIRED(6006, "Log value is required"),
+    LOG_FILTER_INVALID(6007, "Invalid log filter"),
 
 
     // NO ERRORs
