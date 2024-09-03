@@ -1,14 +1,10 @@
-package com.sierra.log_cleansing_tool_backend.models.db_models;
+package com.sierra.log_cleansing_tool_backend.models.db_models.db_models;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.lang.NonNull;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.lang.NonNull;
 
 @Data
 @AllArgsConstructor
