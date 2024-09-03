@@ -1,6 +1,7 @@
 package com.sierra.log_cleansing_tool_backend.service.log_filter;
 
 
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterCreateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 
@@ -9,4 +10,6 @@ public interface ILogFilterService
     ServiceResponseModal getLogFilters();
 
     ServiceResponseModal getLogFilter(JLogFilterRequestModel logFilterRequestModel);
+
+    ServiceResponseModal saveLogFilter(JLogFilterCreateRequestModel logFilterCreateRequestModel);
 }

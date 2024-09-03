@@ -2,6 +2,7 @@ package com.sierra.log_cleansing_tool_backend.controller.log_filter;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterCreateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterListRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
@@ -10,10 +11,7 @@ import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -51,6 +49,19 @@ public class LogFilterController {
             return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
         } catch (Exception ex) {
             return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
+
+    @PostMapping("/v1/log_filter")
+    public ResponseEntity<Map<String, Object>> saveLogFilter(@RequestBody Map<String, Object> payload) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            JLogFilterCreateRequestModel logFilterCreateRequestModel = objectMapper.convertValue(payload, JLogFilterCreateRequestModel.class);
+            ServiceResponseModal response = logFilterService.saveLogFilter(logFilterCreateRequestModel);
+            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+        } catch (Exception ex) {
+            return JsonUtil.generateResponseEntity(false,  String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
         }
     }
 }
