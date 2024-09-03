@@ -13,7 +13,7 @@ import java.util.Map;
 @RequestMapping("/api")
 public class HealthController {
 
-    @GetMapping("/health")
+    @GetMapping("/v1/health")
     public ResponseEntity<Map<String, Object>> index() {
         return JsonUtil.generateResponseEntity(true, String.valueOf(ErrorCode.NO_ERROR), "OK", "Greetings from Spring Boot Log Cleansing Tool Backend API Application, Version: v1");
     }
