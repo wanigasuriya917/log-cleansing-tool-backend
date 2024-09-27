@@ -7,3 +7,6 @@ INSERT INTO `exact_like` (`id`, `code`, `name`)
 VALUES (NULL, 'EXACT', 'exact'),
        (NULL, 'LIKE', 'like');
 
+INSERT INTO `include_exclude` (`id`, `code`, `name`)
+VALUES (NULL, 'INCLUDE', 'include'),
+       (NULL, 'EXCLUDE', 'exclude');

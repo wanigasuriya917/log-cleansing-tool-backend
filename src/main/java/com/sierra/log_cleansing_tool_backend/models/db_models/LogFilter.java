@@ -26,6 +26,16 @@ public class LogFilter {
     private FilterType filterType;
 
     @NonNull
+    @ManyToOne
+    @JoinColumn(name = "exact_like")
+    private ExactLike exactLike;
+
+    @NonNull
+    @ManyToOne
+    @JoinColumn(name = "include_exclude")
+    private IncludeExclude includeExclude;
+
+    @NonNull
     @Column(name = "log_key")
     private String logKey;
 

@@ -37,6 +37,5 @@ public class ExactLikeService<T> implements IExactLikeService {
         exactLikeListResponseModel.data = logFilterItemResponseModels;
 
         return new ServiceResponseModal(true, exactLikeListResponseModel, null, "");
-
     }
 }

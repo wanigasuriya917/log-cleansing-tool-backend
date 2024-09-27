@@ -20,6 +20,10 @@ public enum ErrorCode {
     LOG_FILTER_LOG_KEY_IS_REQUIRED(6005, "Log key is required"),
     LOG_FILTER_LOG_VALUE_IS_REQUIRED(6006, "Log value is required"),
     LOG_FILTER_INVALID(6007, "Invalid log filter"),
+    LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED(6008, "Exact like code is required"),
+    LOG_FILTER_INVALID_EXACT_LIKE_CODE(6009, "Invalid exact like code"),
+    LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED(6010, "Include exclude code is required"),
+    LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE(6011, "Invalid include exclude code"),
 
 
     // NO ERRORs
