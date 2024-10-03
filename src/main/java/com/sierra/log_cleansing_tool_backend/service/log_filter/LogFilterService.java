@@ -130,17 +130,18 @@ public class LogFilterService<T> implements ILogFilterService {
             }
 
             ExactLike exactLike = exactLikeRepository.findByCode(logFilterCreateRequestModel.exactLikeCode);
+            //System.out.println("ExactLike: " + exactLike);
             if (exactLike == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getMessage());
             }
 
             if (logFilterCreateRequestModel.includeExcludeCode == null) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getMessage());
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED.getMessage());
             }
 
             IncludeExclude includeExclude = includeExcludeRepository.findByCode(logFilterCreateRequestModel.includeExcludeCode);
             if (includeExclude == null) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getMessage());
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getMessage());
             }
 
             LogFilter logFilter = new LogFilter();
