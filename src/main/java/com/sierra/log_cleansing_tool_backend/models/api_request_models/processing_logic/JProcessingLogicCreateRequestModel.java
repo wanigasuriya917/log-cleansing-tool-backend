@@ -9,8 +9,8 @@ import javax.validation.constraints.NotNull;
 public class JProcessingLogicCreateRequestModel {
 
     @NotNull
-    @JsonProperty("executionIsActive")
-    public String executionIsActive;
+    @JsonProperty("executionName")
+    public String executionName;
 
     @NotNull
     @JsonProperty("processingTypeCode")
