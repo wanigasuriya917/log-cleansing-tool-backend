@@ -7,3 +7,28 @@ INSERT INTO `exact_like` (`id`, `code`, `name`)
 VALUES (NULL, 'EXACT', 'exact'),
        (NULL, 'LIKE', 'like');
 
+INSERT INTO `include_exclude` (`id`, `code`, `name`)
+VALUES (NULL, 'INCLUDE', 'include'),
+       (NULL, 'EXCLUDE', 'exclude');
+
+INSERT INTO `execution` (`id`, `name`, `is_active`)
+VALUES (NULL, 'Sample1', 1),
+       (NULL, 'Sample2', 0);
+
+INSERT INTO `processing_type` (`id`, `code`, `name`)
+VALUES (NULL, 'FILTER', 'filter'),
+       (NULL, 'DUPLICATE', 'duplicate');
+
+INSERT INTO `duplicate_removal` (`id`, `is_count`, `count_key`)
+VALUES (NULL, 10.5, 'SampleDR1'),
+       (NULL, 22.4, 'SampleDR2');
+
+INSERT INTO `processing_logic_symbol` (`id`, `code`, `name`)
+VALUES (NULL, 'AND', 'and'),
+       (NULL, 'OR', 'or'),
+       (NULL, 'STARTBRACKET', 'start_bracket'),
+       (NULL, 'ENDBRACKET', 'end_bracket');
+
+INSERT INTO `processing_logic` (`id`, `execution`, `duplicate_removal`, `processing_logic_symbol`, `processing_type`, `log_filter`)
+VALUES (NULL, 1, 2, 2, 2, 3),
+       (NULL, 2, 1, 2, 1, 1);
