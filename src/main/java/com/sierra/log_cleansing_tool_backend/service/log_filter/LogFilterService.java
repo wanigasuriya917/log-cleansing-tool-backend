@@ -6,10 +6,14 @@ import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filte
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterListResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.db_models.ExactLike;
 import com.sierra.log_cleansing_tool_backend.models.db_models.FilterType;
+import com.sierra.log_cleansing_tool_backend.models.db_models.IncludeExclude;
 import com.sierra.log_cleansing_tool_backend.models.db_models.LogFilter;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
+import com.sierra.log_cleansing_tool_backend.repository.ExactLikeRepository;
 import com.sierra.log_cleansing_tool_backend.repository.FilterTypeRepository;
+import com.sierra.log_cleansing_tool_backend.repository.IncludeExcludeRepository;
 import com.sierra.log_cleansing_tool_backend.repository.LogFilterRepository;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,6 +39,12 @@ public class LogFilterService<T> implements ILogFilterService {
 
     @Autowired
     private FilterTypeRepository filterTypeRepository;
+
+    @Autowired
+    private ExactLikeRepository exactLikeRepository;
+
+    @Autowired
+    private IncludeExcludeRepository includeExcludeRepository;
 
     /**
      *
@@ -115,10 +125,31 @@ public class LogFilterService<T> implements ILogFilterService {
                 }
             }
 
+            if (logFilterCreateRequestModel.exactLikeCode == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getMessage());
+            }
+
+            ExactLike exactLike = exactLikeRepository.findByCode(logFilterCreateRequestModel.exactLikeCode);
+            //System.out.println("ExactLike: " + exactLike);
+            if (exactLike == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getMessage());
+            }
+
+            if (logFilterCreateRequestModel.includeExcludeCode == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED.getMessage());
+            }
+
+            IncludeExclude includeExclude = includeExcludeRepository.findByCode(logFilterCreateRequestModel.includeExcludeCode);
+            if (includeExclude == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getMessage());
+            }
+
             LogFilter logFilter = new LogFilter();
             logFilter.setLogKey(logFilterCreateRequestModel.logKey);
             logFilter.setLogValue(logFilterCreateRequestModel.logValue);
             logFilter.setFilterType(filterType);
+            logFilter.setExactLike(exactLike);
+            logFilter.setIncludeExclude(includeExclude);
             logFilter.setIsActive(1);
             logFilter.setCreatedAt(new Date());
             logFilter.setUpdatedAt(new Date());
@@ -179,9 +210,29 @@ public class LogFilterService<T> implements ILogFilterService {
                 }
             }
 
+            if (logFilterUpdateRequestModel.exactLikeCode == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getMessage());
+            }
+
+            ExactLike exactLike = exactLikeRepository.findByCode(logFilterUpdateRequestModel.exactLikeCode);
+            if (exactLike == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_EXACT_LIKE_CODE.getMessage());
+            }
+            if (logFilterUpdateRequestModel.includeExcludeCode == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED.getMessage());
+            }
+
+            IncludeExclude includeExclude = includeExcludeRepository.findByCode(logFilterUpdateRequestModel.includeExcludeCode);
+            if (includeExclude == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getMessage());
+            }
+
+
             logFilter.setLogKey(logFilterUpdateRequestModel.logKey);
             logFilter.setLogValue(logFilterUpdateRequestModel.logValue);
             logFilter.setFilterType(filterType);
+            logFilter.setExactLike(exactLike);
+            logFilter.setIncludeExclude(includeExclude);
             logFilter.setIsActive(1);
             logFilter.setUpdatedAt(new Date());
 
@@ -198,5 +249,4 @@ public class LogFilterService<T> implements ILogFilterService {
             return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
         }
     }
-
 }

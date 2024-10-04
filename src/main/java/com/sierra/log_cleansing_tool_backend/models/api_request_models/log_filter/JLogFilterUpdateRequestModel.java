@@ -16,6 +16,14 @@ public class JLogFilterUpdateRequestModel {
     @JsonProperty("filterTypeCode")
     public String filterTypeCode;
 
+    @NotNull
+    @JsonProperty("exactLikeCode")
+    public String exactLikeCode;
+
+    @NotNull
+    @JsonProperty("includeExcludeCode")
+    public String includeExcludeCode;
+
     @JsonProperty("logKey")
     public String logKey;
 
