@@ -13,4 +13,7 @@ public class JProcessingLogicSymbolResponseModel {
     @JsonProperty("code")
     public String code;
 
+    @JsonProperty("symbol")
+    public String symbol;
+
 }

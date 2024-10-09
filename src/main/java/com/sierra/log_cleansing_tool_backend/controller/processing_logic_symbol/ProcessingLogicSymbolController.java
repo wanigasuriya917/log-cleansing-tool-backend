@@ -28,5 +28,4 @@ public class ProcessingLogicSymbolController {
             return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
         }
     }
-
 }
