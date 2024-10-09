@@ -80,7 +80,24 @@
 			<artifactId>spring-data-commons</artifactId>
 			<version>3.3.3</version>
 		</dependency>
-
+		<!-- Elasticsearch REST High Level Client -->
+		<dependency>
+			<groupId>org.elasticsearch.client</groupId>
+			<artifactId>elasticsearch-rest-high-level-client</artifactId>
+			<version>7.17.24</version>
+		</dependency>
+		<!-- SLF4J API for logging -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>2.0.0</version>
+		</dependency>
+		<!-- SLF4J Simple Logger Implementation -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>2.0.0</version>
+		</dependency>
 
 	</dependencies>
 
