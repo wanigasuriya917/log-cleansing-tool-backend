@@ -25,6 +25,11 @@ public enum ErrorCode {
     LOG_FILTER_INCLUDE_EXCLUDE_CODE_IS_REQUIRED(6010, "Include exclude code is required"),
     LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE(6011, "Invalid include exclude code"),
 
+    //PROCESSING_LOGIC 700X
+    PROCESSING_LOGIC_ID_IS_REQUIRED(7001, "id is required"),
+    PROCESSING_LOGIC_INVALID_ID(7002, "invalid id"),
+    PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Filter type code is required"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");

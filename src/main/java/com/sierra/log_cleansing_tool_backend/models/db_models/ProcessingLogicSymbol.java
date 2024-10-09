@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 
 @Data
 @AllArgsConstructor
@@ -25,5 +26,9 @@ public class ProcessingLogicSymbol {
     @NonNull
     @Column(name = "code")
     private String code;
+
+    @Nullable
+    @Column(name = "symbol")
+    private String symbol;
 
 }

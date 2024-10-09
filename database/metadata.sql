@@ -23,11 +23,11 @@ INSERT INTO `duplicate_removal` (`id`, `is_count`, `count_key`)
 VALUES (NULL, 10.5, 'SampleDR1'),
        (NULL, 22.4, 'SampleDR2');
 
-INSERT INTO `processing_logic_symbol` (`id`, `code`, `name`)
-VALUES (NULL, 'AND', 'and'),
-       (NULL, 'OR', 'or'),
-       (NULL, 'STARTBRACKET', 'start_bracket'),
-       (NULL, 'ENDBRACKET', 'end_bracket');
+INSERT INTO `processing_logic_symbol` (`id`, `code`, `name`, `symbol`)
+VALUES (NULL, 'AND', 'and', '&'),
+       (NULL, 'OR', 'or', 'OR'),
+       (NULL, 'STARTBRACKET', 'start_bracket', '('),
+       (NULL, 'ENDBRACKET', 'end_bracket', ')');
 
 INSERT INTO `processing_logic` (`id`, `execution`, `duplicate_removal`, `processing_logic_symbol`, `processing_type`, `log_filter`)
 VALUES (NULL, 1, 2, 2, 2, 3),
