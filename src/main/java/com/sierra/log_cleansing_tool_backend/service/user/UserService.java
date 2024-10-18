@@ -13,7 +13,6 @@ import com.sierra.log_cleansing_tool_backend.repository.UserRepository;
 import com.sierra.log_cleansing_tool_backend.security.JwtTokenProvider;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
