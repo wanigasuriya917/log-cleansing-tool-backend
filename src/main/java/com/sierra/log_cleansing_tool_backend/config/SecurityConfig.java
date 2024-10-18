@@ -1,4 +1,4 @@
-package com.sierra.log_cleansing_tool_backend.controller.config;
+package com.sierra.log_cleansing_tool_backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
