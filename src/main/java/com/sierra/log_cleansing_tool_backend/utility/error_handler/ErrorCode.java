@@ -31,10 +31,15 @@ public enum ErrorCode {
     PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Filter type code is required"),
 
 
-    //USER 800X
+    //USER REGISTRATION 800X
     USER_REGISTRATION_EMAIL_IS_REQUIRED(8001, "email is required"),
     USER_REGISTRATION_PASSWORD_IS_REQUIRED(8002, "password is required"),
     USER_REGISTRATION_EMAIL_IS_ALREADY_EXIST(8003, "Email already exists"),
+
+    //USER LOGIN 900X
+    USER_LOGIN_EMAIL_IS_REQUIRED(9001, "email is required"),
+    USER_LOGIN_PASSWORD_IS_REQUIRED(9002, "password is required"),
+    USER_LOGIN_INVALID_EMAIL_OR_PASSWORD(9003, "invalid email or password"),
 
     // NO ERRORs
     NO_ERROR(200, "Success");

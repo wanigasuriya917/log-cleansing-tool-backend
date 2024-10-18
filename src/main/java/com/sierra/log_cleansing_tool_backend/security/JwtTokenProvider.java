@@ -12,14 +12,22 @@ import java.util.Map;
 @Component
 public class JwtTokenProvider {
 
-    private final String JWT_SECRET = "your_secret_key"; // Store this securely
+    private final String JWT_SECRET = "whlJf9ep5JkfwzlQpwGWhIMf8rh8OFx02NhKPsB2s6k="; // Store this securely
     private final long JWT_EXPIRATION = 604800000; // 1 week
 
-    public String generateToken(String username) {
-        Map<String, Object> claims = new HashMap<>();
+    /**
+     *
+     * @param uuid
+     * @param additionalClaims
+     * @return
+     */
+    public String generateToken(String uuid, Map<String, Object> additionalClaims) {
+        Map<String, Object> claims = new HashMap<>(additionalClaims);
+        claims.put("sub", uuid); // Add the subject (username)
+        claims.put("created", new Date()); // Add the creation date
+
         return Jwts.builder()
                 .setClaims(claims)
-                .setSubject(username)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_EXPIRATION))
                 .signWith(SignatureAlgorithm.HS512, JWT_SECRET)

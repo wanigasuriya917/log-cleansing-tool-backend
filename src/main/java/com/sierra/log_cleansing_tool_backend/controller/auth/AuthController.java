@@ -3,6 +3,7 @@ package com.sierra.log_cleansing_tool_backend.controller.auth;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.user.JUserLoginRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.user.JUserRegisterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.security.JwtTokenProvider;
@@ -38,13 +39,16 @@ public class AuthController {
         }
     }
 
-//    @PostMapping("/login")
-//    public ResponseEntity<?> login(@RequestBody User user) {
-//        User existingUser = userRepository.findByEmail(user.getEmail());
-//        if (existingUser != null && passwordEncoder.matches(user.getPassword(), existingUser.getPassword())) {
-//            String token = jwtTokenProvider.generateToken(existingUser.getEmail());
-//            return ResponseEntity.ok(new JwtResponse(token));
-//        }
-//        return ResponseEntity.badRequest().body("Invalid username or password.");
-//    }
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, Object>> loginUser(@RequestBody Map<String, Object> payload) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            JUserLoginRequestModel userLoginRequestModel = objectMapper.convertValue(payload, JUserLoginRequestModel.class);
+            ServiceResponseModal response = userService.loginUser(userLoginRequestModel);
+            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+        } catch (Exception ex) {
+            return JsonUtil.generateResponseEntity(false,  String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
 }

@@ -9,6 +9,7 @@ import org.springframework.lang.NonNull;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import java.util.Date;
+import java.util.UUID;
 
 @Data
 @AllArgsConstructor
@@ -21,6 +22,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private int id;
+
+    @Column(name = "uuid", unique = true, nullable = false)
+    private String uuid;
 
     @Email
     @Column(name = "email", nullable = false)
@@ -41,6 +45,5 @@ public class User {
     @NonNull
     @Column(name = "updated_at")
     private Date updatedAt;
-
 
 }

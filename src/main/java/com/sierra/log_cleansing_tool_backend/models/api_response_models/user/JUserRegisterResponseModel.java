@@ -10,6 +10,9 @@ public class JUserRegisterResponseModel {
     @JsonProperty("id")
     public long id;
 
+    @JsonProperty("uuid")
+    public String uuid;
+
     @JsonProperty("email")
     public String email;
 
