@@ -94,7 +94,8 @@ public class TestController {
                     requestConfigBuilder.setConnectTimeout(5000).setSocketTimeout(60000));
 
             client = new RestHighLevelClient(builder);
-            searchDocuments("filebeat-*");
+//            searchDocuments("filebeat-*");
+            searchDocuments("logs-aa1.log*");
 
         } catch (Exception e) {
             System.err.println("Failed to initialize Elasticsearch client: " + e.getMessage());
@@ -158,8 +159,8 @@ public class TestController {
             SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
 
             // Define the timestamp range query
-            String startTime = "2024-09-01T00:00:00";
-            String endTime = "2024-09-30T23:59:59";
+            String startTime = "2024-10-01T00:00:00";
+            String endTime = "2024-10-30T23:59:59";
             searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
 
             // Include only the 'message' field
@@ -167,7 +168,7 @@ public class TestController {
             FetchSourceContext fetchSourceContext = new FetchSourceContext(true, includeFields, null);
             searchSourceBuilder.fetchSource(fetchSourceContext);
 
-            searchSourceBuilder.size(1); // Set batch size
+            searchSourceBuilder.size(5); // Set batch size
             searchRequest.source(searchSourceBuilder);
             searchRequest.scroll(scroll);
 
@@ -185,7 +186,17 @@ public class TestController {
                     String[] parts = log.split(delimiter);
                     // Print the result
                     for (String part : parts) {
+                        System.out.println("==========part===========");
                         System.out.println(part);
+                        String keyValueDelimiter = "="; // The symbol to break the key value pair
+                        // Split the string using the keyValueDelimiter
+                        String[] keyValuePair = part.split(keyValueDelimiter);
+                        if(keyValuePair.length == 2){
+                            // Print the result
+                            System.out.println("===key===:"+ keyValuePair[0]);
+                            System.out.println("===value=:"+ keyValuePair[1]);
+                        }
+
                     }
                     break;
                 }
