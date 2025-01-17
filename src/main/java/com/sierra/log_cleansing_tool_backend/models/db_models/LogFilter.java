@@ -51,6 +51,15 @@ public class LogFilter {
     private Date createdAt;
 
     @NonNull
+    @Column(name = "created_by")
+    private String createdBy; //TODO User Relation
+
+    @NonNull
     @Column(name = "updated_at")
     private Date updatedAt;
+
+    @NonNull
+    @Column(name = "updated_by")
+    private String updatedBy; //TODO User Relation
+
 }

@@ -19,11 +19,10 @@ public class DuplicateRemoval {
     private int id;
 
     @NonNull
-    @Column(name = "is_count")
-    private Float is_count;
+    @Column(name = "count_send_required")
+    private Boolean countSendRequired;
 
     @NonNull
-    @Column(name = "count_key")
-    private String countKey;
-
+    @Column(name = "count_send_key")
+    private String countSendKey;
 }
