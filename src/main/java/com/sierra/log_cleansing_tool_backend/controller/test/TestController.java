@@ -22,6 +22,7 @@ import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.Aggregations;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
+import org.elasticsearch.search.aggregations.metrics.TopHits;
 import org.elasticsearch.search.fetch.subphase.FetchSourceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -97,8 +98,8 @@ public class TestController {
 
             client = new RestHighLevelClient(builder);
 //            searchDocuments("filebeat-*");
-//            searchDocuments("logs-*");
-            searchDocuments2("logs-*");
+            searchDocuments("logs-*");
+//            searchDocuments2("logs-*");
 
         } catch (Exception e) {
             System.err.println("Failed to initialize Elasticsearch client: " + e.getMessage());
@@ -126,87 +127,46 @@ public class TestController {
     private static void searchDocuments(String index) throws IOException {
 
         try {
-            // Define the scroll context
-            final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1));
-
-// Create a search request with scroll
+            // Define the search request for your index
             SearchRequest searchRequest = new SearchRequest(index);
             SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
 
-// Define the timestamp range query
+            // Set size to 0 to exclude main hits
+            searchSourceBuilder.size(0);
+
+            // Define the range query for the `@timestamp` field
             String startTime = "2025-01-01T00:00:00";
-//            String startTime = "2025-01-16T13:25:00";
-//            String endTime = "2025-01-16T13:29:59";
             String endTime = "2025-01-31T23:59:59";
             searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
 
-// Include only the 'message' field
-            String[] includeFields = new String[]{"message"};
-            FetchSourceContext fetchSourceContext = new FetchSourceContext(true, includeFields, null);
-            searchSourceBuilder.fetchSource(fetchSourceContext);
+            // Add a terms aggregation to group by "normalized_message" and count duplicates
+            searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
+                    .field("normalized_message")
+                    .minDocCount(1) // Minimum count of documents for a term to be included
+                    .subAggregation(
+                            AggregationBuilders.topHits("top_docs")
+                                    .size(1) // Number of hits to retrieve per bucket
+                                    .fetchSource(new String[]{"message"}, null)
+                    )
+            );
 
-            searchSourceBuilder.size(5); // Set batch size
+            // Set the search source (query) for the request
             searchRequest.source(searchSourceBuilder);
-            searchRequest.scroll(scroll);
 
-// Execute the initial search
+            // Execute the search request
             SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
 
-// Process the search results
-            while (true) {
-                for (SearchHit hit : searchResponse.getHits().getHits()) {
-                    String log = hit.getSourceAsMap().get("message").toString();
-                    System.out.println(log);
-                    String delimiter = " "; // The symbol to break by
-                    // Split the string using the delimiter
-                    String[] parts = log.split(delimiter);
-                    // Print the result
-//                    for (String part : parts) {
-//                        System.out.println("==========part===========");
-//                        System.out.println(part);
-//                        String keyValueDelimiter = "="; // The symbol to break the key value pair
-//                        // Split the string using the keyValueDelimiter
-//                        String[] keyValuePair = part.split(keyValueDelimiter);
-//                        if (keyValuePair.length == 2) {
-//                            // Print the result
-//                            System.out.println("===key===:" + keyValuePair[0]);
-//                            System.out.println("===value=:" + keyValuePair[1]);
-//                        }
-//                    }
-                }
-
-                // Get the scroll ID from the response
-                String scrollId = searchResponse.getScrollId();
-
-                // Create a new scroll request using the scroll ID
-                SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
-                scrollRequest.scroll(scroll);
-
-                // Execute the scroll request
-                searchResponse = client.scroll(scrollRequest, RequestOptions.DEFAULT);
-
-                // If there are no more hits, break the loop
-                if (searchResponse.getHits().getHits().length == 0) {
-                    break;
-                }
-            }
-
-            // Clear the scroll context
-            ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
-            clearScrollRequest.addScrollId(searchResponse.getScrollId());
-            client.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
-
+            // Process only the aggregations
+            processAggregations(searchResponse);
 
         } catch (IOException e) {
-            System.err.println("IOException during search request: --start");
-            System.err.println(e.getMessage());
-            System.err.println("IOException during search request:--end");
             e.printStackTrace();
-        } catch (Exception e) {
-            System.err.println("Unexpected during search request: --start");
-            System.err.println(e.getMessage());
-            System.err.println("Unexpected during search request:--end");
-            e.printStackTrace();
+        } finally {
+            try {
+                client.close(); // Always close the client when done
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -224,8 +184,7 @@ public class TestController {
             // Define the range query for the `@timestamp` field
             String startTime = "2025-01-01T00:00:00";
             String endTime = "2025-01-31T23:59:59";
-//            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
-            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp"));
+            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
 
             // Increase the size to retrieve more documents in a single batch (e.g., 1000)
             searchSourceBuilder.size(10000);  // Adjust size as per your requirements
@@ -237,8 +196,12 @@ public class TestController {
             searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
 //                    .field("message.keyword")  // Use `.keyword` to ensure we group by exact message values
                     .field("normalized_message")  // Use `.keyword` to ensure we group by exact message values
-//                    .size(10000)  // Adjust size to return more buckets
                     .minDocCount(1)  // Minimum count of documents for a term to be included
+                    .subAggregation(
+                        AggregationBuilders.topHits("top_docs")
+                                .size(1) // Number of hits to retrieve per bucket
+                                .fetchSource(new String[]{"message"}, null)
+                    )
             );
 
             // Set the search source (query) for the request
@@ -319,11 +282,18 @@ public class TestController {
 
             if (messageTerms != null) {
                 for (Terms.Bucket bucket : messageTerms.getBuckets()) {
-                    String message = bucket.getKeyAsString();
+                    String key = bucket.getKeyAsString();
                     long count = bucket.getDocCount();
-//                    if (count > 1) {  // Only print duplicates
-                        System.out.println("Duplicate Message: " + message + " | Count: " + count);
-//                    }
+                    System.out.println("------Duplicate Message------");
+                    System.out.println("Key: " + key);
+                    System.out.println("Count: " + count);
+
+                    // Get the top hits for this bucket
+                    TopHits topHits = bucket.getAggregations().get("top_docs");
+                    for (SearchHit hit : topHits.getHits().getHits()) {
+                        String message = (String) hit.getSourceAsMap().get("message");
+                        System.out.println("Message: " + message);
+                    }
                 }
             }
         } else {
