@@ -41,11 +41,6 @@ public class ProcessingLogic {
     @JoinColumn(name = "processing_type")
     private ProcessingType processingType;
 
-//    @Nullable
-//    @ManyToOne
-//    @JoinColumn(name = "duplicate_removal")
-//    private DuplicateRemoval duplicateRemoval;
-
     @Nullable
     @ManyToOne
     @JoinColumn(name = "log_filter")
@@ -53,25 +48,24 @@ public class ProcessingLogic {
 
     @NonNull
     @Column(name = "is_active")
-    private Integer isActive;
+    private Integer isActive = 1;
 
-    @NonNull
+    @Nullable
     @Column(name = "created_at")
     private Date createdAt;
 
-    @NonNull
-    @Column(name = "created_by")
-    private String createdBy; //TODO User Relation
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
 
-    @NonNull
+    @Nullable
     @Column(name = "updated_at")
     private Date updatedAt;
 
-    @NonNull
-    @Column(name = "updated_by")
-    private String updatedBy; //TODO User Relation
-
-    //TODO new entity for dup
-    //TODO new entity for key_replcae
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    private User updatedBy;
 
 }

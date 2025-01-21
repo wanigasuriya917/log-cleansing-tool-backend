@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import jakarta.persistence.*;
 import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -45,8 +46,18 @@ public class User implements UserDetails {
     private Date createdAt;
 
     @NonNull
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
+
+    @Nullable
     @Column(name = "updated_at")
     private Date updatedAt;
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    private User updatedBy;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

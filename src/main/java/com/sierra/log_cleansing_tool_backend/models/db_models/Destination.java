@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 
 import java.util.Date;
 
@@ -45,21 +46,24 @@ public class Destination {
 
     @NonNull
     @Column(name = "is_active")
-    private Integer isActive;
+    private Integer isActive = 1;
 
     @NonNull
     @Column(name = "created_at")
     private Date createdAt;
 
     @NonNull
-    @Column(name = "created_by")
-    private String createdBy; //TODO User Relation
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
 
-    @NonNull
+    @Nullable
     @Column(name = "updated_at")
     private Date updatedAt;
 
-    @NonNull
-    @Column(name = "updated_by")
-    private String updatedBy; //TODO User Relation
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    private User updatedBy;
+
 }

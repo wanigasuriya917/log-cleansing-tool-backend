@@ -18,17 +18,12 @@ public class ExecutionLogic {
     @Column(name = "id", nullable = false)
     private int id;
 
-//    @NonNull
-//    @ManyToOne
-//    @JoinColumn(name = "processing_logic")
-//    private ProcessingLogic processingLogic;
-
     @NonNull
     @Column(name = "name")
     private String name;
 
     @NonNull
     @Column(name = "is_active")
-    private Integer isActive;
+    private Integer isActive = 1;
 
 }

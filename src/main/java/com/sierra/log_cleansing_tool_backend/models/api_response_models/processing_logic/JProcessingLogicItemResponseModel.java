@@ -21,8 +21,8 @@ public class JProcessingLogicItemResponseModel {
     @JsonProperty("processingType")
     public JProcessingTypeResponseModel processingType;
 
-    @JsonProperty("duplicateRemoval")
-    public JDuplicateRemovalResponseModel duplicateRemoval;
+//    @JsonProperty("duplicateRemoval")
+//    public JDuplicateRemovalResponseModel duplicateRemoval;
 
     @JsonProperty("logFilter")
     public JLogFilterResponseModel logFilter;

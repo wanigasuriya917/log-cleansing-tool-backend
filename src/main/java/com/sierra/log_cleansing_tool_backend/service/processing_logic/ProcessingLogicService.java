@@ -3,11 +3,16 @@ package com.sierra.log_cleansing_tool_backend.service.processing_logic;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.processing_logic.JProcessingLogicItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.processing_logic.JProcessingLogicListResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.processing_logic.JProcessingLogicResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.db_models.*;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.repository.*;
+import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Sort;
@@ -56,6 +61,26 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
 
         return new ServiceResponseModal(true, processingLogicListResponseModel, null, "");
 
+    }
+
+    public ServiceResponseModal getProcessingLogic(JProcessingLogicRequestModel processingLogicRequestModel) {
+
+        try {
+            ProcessingLogic processingLogic = processingLogicRepository.findByIdAndIsActive(processingLogicRequestModel.id, 1);
+            if (processingLogic == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_INVALID_ID.getCode()), ErrorCode.PROCESSING_LOGIC_INVALID_ID.getMessage());
+            }
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+            JProcessingLogicResponseModel processingLogicResponseModel = objectMapper.convertValue(processingLogic, JProcessingLogicResponseModel.class);
+
+            return new ServiceResponseModal(true, processingLogicResponseModel, null, "");
+
+        } catch (Exception e) {
+            e.fillInStackTrace();
+            return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
+        }
     }
 
 //    /**

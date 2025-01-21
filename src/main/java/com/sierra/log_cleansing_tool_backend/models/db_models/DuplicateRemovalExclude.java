@@ -29,6 +29,6 @@ public class DuplicateRemovalExclude {
 
     @NonNull
     @Column(name = "is_active")
-    private Integer isActive;
+    private Integer isActive = 1;
 
 }

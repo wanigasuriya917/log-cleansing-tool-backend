@@ -24,6 +24,6 @@ public class Execution {
 
     @NonNull
     @Column(name = "is_active")
-    private int is_active;
+    private int is_active = 1;
 
 }

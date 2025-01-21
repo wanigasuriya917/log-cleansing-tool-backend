@@ -6,6 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.joda.time.DateTime;
 import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
+
+import java.util.Date;
 
 @Data
 @AllArgsConstructor
@@ -29,25 +32,26 @@ public class Source {
 
     @NonNull
     @Column(name = "is_active")
-    private Integer isActive;
+    private Integer isActive = 1;
 
     @NonNull
     @Column(name = "created_at")
-    private DateTime createdAt;
+    private Date createdAt;
 
     @NonNull
-    @Column(name = "created_by")
-    private String createdBy; //TODO User Relation
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
 
-    @NonNull
+    @Nullable
     @Column(name = "updated_at")
-    private DateTime updatedAt;
+    private Date updatedAt;
 
-    @NonNull
-    @Column(name = "updated_by")
-    private String updatedBy; //TODO User Relation
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    private User updatedBy;
 
-    //add paameters
     @NonNull
     @Column(name = "log_delimiter")
     private String logDelimiter;
