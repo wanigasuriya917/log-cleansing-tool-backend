@@ -15,6 +15,7 @@ import org.elasticsearch.action.search.*;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.core.TimeValue;
+import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.script.Script;
 import org.elasticsearch.script.ScriptType;
 import org.elasticsearch.search.Scroll;
@@ -134,10 +135,19 @@ public class TestController {
             // Set size to 0 to exclude main hits
             searchSourceBuilder.size(0);
 
+            // Define the match_phrase query for the `message` field
+            String searchPhrase = "srcip=112.135.209.155"; // Replace with your search phrase
+            BoolQueryBuilder boolQuery = QueryBuilders.boolQuery()
+                    .must(QueryBuilders.matchPhraseQuery("message", searchPhrase));
+
             // Define the range query for the `@timestamp` field
             String startTime = "2025-01-01T00:00:00";
             String endTime = "2025-01-31T23:59:59";
-            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
+//            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
+            boolQuery.must(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
+
+            // Set the combined query
+            searchSourceBuilder.query(boolQuery);
 
             // Add a terms aggregation to group by "normalized_message" and count duplicates
             searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
@@ -275,6 +285,8 @@ public class TestController {
     }
 
     private static void processAggregations(SearchResponse searchResponse) {
+
+        System.out.println("------Process Aggregations------");
         // Process the aggregations for duplicate "message" values
         Aggregations aggregations = searchResponse.getAggregations();
         if (aggregations != null) {
