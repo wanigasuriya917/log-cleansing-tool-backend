@@ -15,6 +15,7 @@ import org.elasticsearch.action.search.*;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.core.TimeValue;
+import org.elasticsearch.index.query.*;
 import org.elasticsearch.script.Script;
 import org.elasticsearch.script.ScriptType;
 import org.elasticsearch.search.Scroll;
@@ -41,7 +42,6 @@ import org.elasticsearch.client.RequestOptions.Builder;
 import org.elasticsearch.client.Request;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import javax.net.ssl.SSLContext;
@@ -90,7 +90,8 @@ public class TestController {
                     .build();
 
             // Build RestHighLevelClient
-            RestClientBuilder builder = RestClient.builder(new HttpHost("152.42.222.247", 9200, "https"));
+//            RestClientBuilder builder = RestClient.builder(new HttpHost("152.42.222.247", 9200, "https"));
+            RestClientBuilder builder = RestClient.builder(new HttpHost("log-cleansing-elasticsearch.sierra-test.com", 443, "https"));
             builder.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider));
 
             builder.setRequestConfigCallback(requestConfigBuilder ->
@@ -134,10 +135,45 @@ public class TestController {
             // Set size to 0 to exclude main hits
             searchSourceBuilder.size(0);
 
+
+// Build the wildcard queries
+// Match `message.keyword` containing `*srcip=112*`
+            WildcardQueryBuilder srcipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*srcip=112*");
+
+// Match `message.keyword` containing `*dstip=203*`
+            WildcardQueryBuilder dstipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*dstip=203*");
+
+// Match `message.keyword` containing `*action=close*`
+            WildcardQueryBuilder actionWildcard = QueryBuilders.wildcardQuery("message.keyword", "*action=close*");
+
+// Combine `dstipWildcard` and `actionWildcard` with `OR` logic
+            BoolQueryBuilder shouldQuery = QueryBuilders.boolQuery()
+                    .should(dstipWildcard)
+                    .should(actionWildcard)
+                    .minimumShouldMatch(1); // Ensure at least one condition matches
+
+// Combine `srcipWildcard` with the `shouldQuery` using `AND` logic
+            BoolQueryBuilder mustQuery = QueryBuilders.boolQuery()
+                    .must(srcipWildcard)
+                    .must(shouldQuery);
+
+            // Build the 'must' conditions, entire phrase is matched in the field
+            mustQuery.must(new MatchPhraseQueryBuilder("message", "srcip=112.135.209.155"));
+
             // Define the range query for the `@timestamp` field
             String startTime = "2025-01-01T00:00:00";
             String endTime = "2025-01-31T23:59:59";
-            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
+            RangeQueryBuilder timestampRange = QueryBuilders.rangeQuery("@timestamp")
+                    .from(startTime)
+                    .to(endTime);
+
+// Combine the `mustQuery` with the timestamp range query
+            BoolQueryBuilder finalQuery = QueryBuilders.boolQuery()
+                    .must(mustQuery)
+                    .must(timestampRange);
+
+            // Set the combined query
+            searchSourceBuilder.query(finalQuery);
 
             // Add a terms aggregation to group by "normalized_message" and count duplicates
             searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
@@ -258,6 +294,8 @@ public class TestController {
     }
 
     private static void processHits(SearchResponse searchResponse) {
+
+        System.out.println("------Process Hits------");
         // Handle the search hits (documents) in the response
         if (searchResponse.getHits().getTotalHits().value > 0) {
             System.out.println("Found " + searchResponse.getHits().getTotalHits().value + " documents in this batch.");
@@ -267,6 +305,8 @@ public class TestController {
                 String message = (String) hit.getSourceAsMap().get("message");
                 if (message != null) {
                     System.out.println("Message: " + message);
+                }else {
+                    System.out.println("Message is null");
                 }
             });
         } else {
@@ -275,11 +315,12 @@ public class TestController {
     }
 
     private static void processAggregations(SearchResponse searchResponse) {
+
+        System.out.println("------Process Aggregations------");
         // Process the aggregations for duplicate "message" values
         Aggregations aggregations = searchResponse.getAggregations();
         if (aggregations != null) {
             Terms messageTerms = aggregations.get("message_terms");
-
             if (messageTerms != null) {
                 for (Terms.Bucket bucket : messageTerms.getBuckets()) {
                     String key = bucket.getKeyAsString();
@@ -293,12 +334,24 @@ public class TestController {
                     for (SearchHit hit : topHits.getHits().getHits()) {
                         String message = (String) hit.getSourceAsMap().get("message");
                         System.out.println("Message: " + message);
+                        // Alter the message field dynamically
+                        String modifiedMessage = alterMessage(message);
+                        System.out.println("Modified Message: " + modifiedMessage);
                     }
                 }
+            }else {
+                System.out.println("messageTerms is null.");
             }
         } else {
             System.out.println("No aggregations found in the search response.");
         }
+    }
+
+    // Method to modify the message field (e.g., replacing "logid" with "appleid")
+    private static String alterMessage(String message) {
+        // Replace "logid" with "appleid" dynamically
+//        return message.replace("logid", "appleid");
+        return message.replace(" type=", " apple=");
     }
 
 }
