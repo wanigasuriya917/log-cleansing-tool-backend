@@ -90,7 +90,8 @@ public class TestController {
                     .build();
 
             // Build RestHighLevelClient
-            RestClientBuilder builder = RestClient.builder(new HttpHost("152.42.222.247", 9200, "https"));
+//            RestClientBuilder builder = RestClient.builder(new HttpHost("152.42.222.247", 9200, "https"));
+            RestClientBuilder builder = RestClient.builder(new HttpHost("log-cleansing-elasticsearch.sierra-test.com", 443, "https"));
             builder.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider));
 
             builder.setRequestConfigCallback(requestConfigBuilder ->
