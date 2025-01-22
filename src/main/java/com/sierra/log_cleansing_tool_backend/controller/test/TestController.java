@@ -332,6 +332,9 @@ public class TestController {
                     for (SearchHit hit : topHits.getHits().getHits()) {
                         String message = (String) hit.getSourceAsMap().get("message");
                         System.out.println("Message: " + message);
+                        // Alter the message field dynamically
+                        String modifiedMessage = alterMessage(message);
+                        System.out.println("Modified Message: " + modifiedMessage);
                     }
                 }
             }else {
@@ -340,6 +343,13 @@ public class TestController {
         } else {
             System.out.println("No aggregations found in the search response.");
         }
+    }
+
+    // Method to modify the message field (e.g., replacing "logid" with "appleid")
+    private static String alterMessage(String message) {
+        // Replace "logid" with "appleid" dynamically
+//        return message.replace("logid", "appleid");
+        return message.replace(" type=", " apple=");
     }
 
 }
