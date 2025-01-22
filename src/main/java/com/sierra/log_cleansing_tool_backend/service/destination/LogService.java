@@ -1,7 +1,7 @@
 package com.sierra.log_cleansing_tool_backend.service.destination;
-import org.elasticsearch.action.search.SearchResponse;
 
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -9,44 +9,37 @@ import java.time.format.DateTimeFormatter;
 
 public class LogService {
 
-    private static final String LOG_FILE_PATH = "logs.txt";
+    private static final String LOG_FILE_PATH = "logs/logs.txt";
 
     /**
      * Writes a message to the log file with a timestamp.
      * @param message The message to write to the log.
      */
     public static void writeToLogFile(String message) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(LOG_FILE_PATH, true))) {
-            String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-            writer.write(timestamp + " - " + message);
-            writer.newLine();
+        try {
+            // Ensure the "logs" directory exists
+            File logDir = new File("logs");
+            if (!logDir.exists()) {
+                logDir.mkdirs();  // Creates the directory if it doesn't exist
+            }
+
+            // Now write the message to the log file
+            try (BufferedWriter writer = new BufferedWriter(new FileWriter(LOG_FILE_PATH, true))) {
+                String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                writer.write(timestamp + " - " + message);
+                writer.newLine();
+            }
         } catch (IOException e) {
             System.err.println("Failed to write to log file: " + e.getMessage());
         }
     }
 
-    public static void processHits(SearchResponse searchResponse) {
-        // Handle the search hits (documents) in the response
-        if (searchResponse.getHits().getTotalHits().value > 0) {
-            System.out.println("Found " + searchResponse.getHits().getTotalHits().value + " documents in this batch.");
+    public static void processHits(String message) {
+        System.out.println("------Process Message------");
 
-            // Write the total hits count to the log file
-            writeToLogFile("Found " + searchResponse.getHits().getTotalHits().value + " documents in this batch.");
+        System.out.println("Message: " + message);
 
-            // Process each hit (document) in the response
-            searchResponse.getHits().forEach(hit -> {
-                // Extract the "message" field from the source
-                String message = (String) hit.getSourceAsMap().get("message");
-                if (message != null) {
-                    System.out.println("Message: " + message);
-
-                    // Write the message to the log file
-                    writeToLogFile("Message: " + message);
-                }
-            });
-        } else {
-            System.out.println("No documents found in this batch.");
-            writeToLogFile("No documents found in this batch.");
-        }
+        writeToLogFile("Message: " + message);
     }
+
 }
