@@ -16,6 +16,8 @@ import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.core.TimeValue;
 import org.elasticsearch.index.query.BoolQueryBuilder;
+import org.elasticsearch.index.query.RangeQueryBuilder;
+import org.elasticsearch.index.query.WildcardQueryBuilder;
 import org.elasticsearch.script.Script;
 import org.elasticsearch.script.ScriptType;
 import org.elasticsearch.search.Scroll;
@@ -135,19 +137,41 @@ public class TestController {
             // Set size to 0 to exclude main hits
             searchSourceBuilder.size(0);
 
-            // Define the match_phrase query for the `message` field
-            String searchPhrase = "srcip=112.135.209.155"; // Replace with your search phrase
-            BoolQueryBuilder boolQuery = QueryBuilders.boolQuery()
-                    .must(QueryBuilders.matchPhraseQuery("message", searchPhrase));
+// Build the wildcard queries
+// Match `message.keyword` containing `*srcip=112*`
+            WildcardQueryBuilder srcipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*srcip=112*");
+
+// Match `message.keyword` containing `*dstip=203*`
+            WildcardQueryBuilder dstipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*dstip=203*");
+
+// Match `message.keyword` containing `*action=close*`
+            WildcardQueryBuilder actionWildcard = QueryBuilders.wildcardQuery("message.keyword", "*action=close*");
+
+// Combine `dstipWildcard` and `actionWildcard` with `OR` logic
+            BoolQueryBuilder shouldQuery = QueryBuilders.boolQuery()
+                    .should(dstipWildcard)
+                    .should(actionWildcard)
+                    .minimumShouldMatch(1); // Ensure at least one condition matches
+
+// Combine `srcipWildcard` with the `shouldQuery` using `AND` logic
+            BoolQueryBuilder mustQuery = QueryBuilders.boolQuery()
+                    .must(srcipWildcard)
+                    .must(shouldQuery);
 
             // Define the range query for the `@timestamp` field
             String startTime = "2025-01-01T00:00:00";
             String endTime = "2025-01-31T23:59:59";
-//            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
-            boolQuery.must(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
+            RangeQueryBuilder timestampRange = QueryBuilders.rangeQuery("@timestamp")
+                    .from(startTime)
+                    .to(endTime);
+
+// Combine the `mustQuery` with the timestamp range query
+            BoolQueryBuilder finalQuery = QueryBuilders.boolQuery()
+                    .must(mustQuery)
+                    .must(timestampRange);
 
             // Set the combined query
-            searchSourceBuilder.query(boolQuery);
+            searchSourceBuilder.query(finalQuery);
 
             // Add a terms aggregation to group by "normalized_message" and count duplicates
             searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
@@ -268,6 +292,8 @@ public class TestController {
     }
 
     private static void processHits(SearchResponse searchResponse) {
+
+        System.out.println("------Process Hits------");
         // Handle the search hits (documents) in the response
         if (searchResponse.getHits().getTotalHits().value > 0) {
             System.out.println("Found " + searchResponse.getHits().getTotalHits().value + " documents in this batch.");
@@ -277,6 +303,8 @@ public class TestController {
                 String message = (String) hit.getSourceAsMap().get("message");
                 if (message != null) {
                     System.out.println("Message: " + message);
+                }else {
+                    System.out.println("Message is null");
                 }
             });
         } else {
@@ -291,7 +319,6 @@ public class TestController {
         Aggregations aggregations = searchResponse.getAggregations();
         if (aggregations != null) {
             Terms messageTerms = aggregations.get("message_terms");
-
             if (messageTerms != null) {
                 for (Terms.Bucket bucket : messageTerms.getBuckets()) {
                     String key = bucket.getKeyAsString();
@@ -307,6 +334,8 @@ public class TestController {
                         System.out.println("Message: " + message);
                     }
                 }
+            }else {
+                System.out.println("messageTerms is null.");
             }
         } else {
             System.out.println("No aggregations found in the search response.");
