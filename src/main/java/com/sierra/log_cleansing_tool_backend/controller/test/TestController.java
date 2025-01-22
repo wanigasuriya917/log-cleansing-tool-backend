@@ -15,9 +15,7 @@ import org.elasticsearch.action.search.*;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.core.TimeValue;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.RangeQueryBuilder;
-import org.elasticsearch.index.query.WildcardQueryBuilder;
+import org.elasticsearch.index.query.*;
 import org.elasticsearch.script.Script;
 import org.elasticsearch.script.ScriptType;
 import org.elasticsearch.search.Scroll;
@@ -44,7 +42,6 @@ import org.elasticsearch.client.RequestOptions.Builder;
 import org.elasticsearch.client.Request;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import javax.net.ssl.SSLContext;
@@ -137,6 +134,7 @@ public class TestController {
             // Set size to 0 to exclude main hits
             searchSourceBuilder.size(0);
 
+
 // Build the wildcard queries
 // Match `message.keyword` containing `*srcip=112*`
             WildcardQueryBuilder srcipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*srcip=112*");
@@ -157,6 +155,9 @@ public class TestController {
             BoolQueryBuilder mustQuery = QueryBuilders.boolQuery()
                     .must(srcipWildcard)
                     .must(shouldQuery);
+
+            // Build the 'must' conditions, entire phrase is matched in the field
+            mustQuery.must(new MatchPhraseQueryBuilder("message", "srcip=112.135.209.155"));
 
             // Define the range query for the `@timestamp` field
             String startTime = "2025-01-01T00:00:00";
