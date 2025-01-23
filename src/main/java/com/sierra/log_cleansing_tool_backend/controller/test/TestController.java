@@ -1,6 +1,7 @@
 package com.sierra.log_cleansing_tool_backend.controller.test;
 
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
+import com.sierra.log_cleansing_tool_backend.service.destination.LogService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.apache.http.HttpHost;
