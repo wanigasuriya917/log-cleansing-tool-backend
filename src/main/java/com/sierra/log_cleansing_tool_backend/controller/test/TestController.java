@@ -338,8 +338,6 @@ public class TestController {
                         // Alter the message field dynamically
                         String modifiedMessage = alterMessage(message);
                         System.out.println("Modified Message: " + modifiedMessage);
-
-                        LogService.processHits(message);
                     }
                 }
             }else {
