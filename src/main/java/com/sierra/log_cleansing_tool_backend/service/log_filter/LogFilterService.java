@@ -197,11 +197,15 @@ public class LogFilterService<T> implements ILogFilterService {
 
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             if (authentication == null || !authentication.isAuthenticated()) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.INVALID_UUID.getCode()), "User not authenticated");
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_AUTHENTICATED.getCode()), ErrorCode.USER_NOT_AUTHENTICATED.getMessage());
             }
 
             Object principal = authentication.getPrincipal();
             User currentUser = userService.getUserByPrincipal(principal);
+
+            if (currentUser == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_FOUND.getCode()), ErrorCode.USER_NOT_FOUND.getMessage());
+            }
 
             if (logFilterUpdateRequestModel.id == 0) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_ID.getCode()), ErrorCode.LOG_FILTER_INVALID_ID.getMessage());
