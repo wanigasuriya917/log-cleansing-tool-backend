@@ -6,7 +6,6 @@ public enum ErrorCode {
     INVALID_DATE_FORMAT(4001, "Invalid date format"),
     UNIDENTIFIED_EXCEPTION(4002, "Unidentified exception"),
     MISSING_FIELDS(4003, "Invalid fields"),
-    INVALID_UUID(4004, "Invalid uuid"),
 
 
     // HOME 500X
@@ -17,8 +16,8 @@ public enum ErrorCode {
     LOG_FILTER_INVALID_ID(6002, "Invalid id"),
     LOG_FILTER_FILTER_TYPE_CODE_IS_REQUIRED(6003, "Filter type code is required"),
     LOG_FILTER_INVALID_FILTER_TYPE_CODE(6004, "Invalid filter type code"),
-    LOG_FILTER_LOG_KEY_IS_REQUIRED(6005, "Log key is required"),
-    LOG_FILTER_LOG_VALUE_IS_REQUIRED(6006, "Log value is required"),
+    LOG_FILTER_LOG_STRING_IS_REQUIRED(6005, "log String is required"),
+    //LOG_FILTER_LOG_VALUE_IS_REQUIRED(6006, "Log value is required"),
     LOG_FILTER_INVALID(6007, "Invalid log filter"),
     LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED(6008, "Exact like code is required"),
     LOG_FILTER_INVALID_EXACT_LIKE_CODE(6009, "Invalid exact like code"),
@@ -40,6 +39,9 @@ public enum ErrorCode {
     USER_LOGIN_EMAIL_IS_REQUIRED(9001, "email is required"),
     USER_LOGIN_PASSWORD_IS_REQUIRED(9002, "password is required"),
     USER_LOGIN_INVALID_EMAIL_OR_PASSWORD(9003, "invalid email or password"),
+    USER_NOT_AUTHENTICATED(9004, "User not authenticated"),
+    USER_NOT_FOUND(9005, "User not found"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");

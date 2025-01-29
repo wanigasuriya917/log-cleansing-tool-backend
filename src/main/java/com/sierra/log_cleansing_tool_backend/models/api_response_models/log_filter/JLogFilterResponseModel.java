@@ -13,11 +13,8 @@ public class JLogFilterResponseModel {
     @JsonProperty("id")
     public long id;
 
-    @JsonProperty("logKey")
-    public String logKey;
-
-    @JsonProperty("logValue")
-    public String logValue;
+    @JsonProperty("logString")
+    public String logString;
 
     @JsonProperty("filterType")
     public JFilterTypeResponseModel filterType;
