@@ -48,12 +48,14 @@ public enum ErrorCode {
     LOG_DELIMITER_IS_REQUIRED(10003, "Log delimiter is required"),
     STRING_DELIMITER_IS_REQUIRED(10004, "String delimiter is required"),
 
-    //SOURCE 1100X
+    //KEY REPLACE 1100X
     KEY_REPLACE_KEY_NAME_IS_REQUIRED(11001, "Key name is required"),
     KEY_REPLACE_KEY_REPLACE_BY_IS_REQUIRED(11002, "Key replace by is required"),
     KEY_REPLACE_DESTINATION_IS_REQUIRED(11003, "Destination is required"),
+    KEY_REPLACE_INVALID_ID(11004, "Key replace invalid id"),
+    KEY_REPLACE_INVALID_KEY_NAME(11005, "Key replace invalid key name"),
 
-    //SOURCE 1200X
+    //DESTINATION 1200X
     DESTINATION_INVALID_ID(12001, "Invalid id"),
     DESTINATION_ID_REQUIRED(12002, "Destination id required"),
     DESTINATION_NAME_REQUIRED(12003, "Name required"),

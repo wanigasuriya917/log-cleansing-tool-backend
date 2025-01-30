@@ -14,4 +14,6 @@ public interface DestinationRepository extends JpaRepository<Destination, Intege
 
     Destination findByIdAndIsActive(int id, int isActive);
 
+    Destination findByName(String name);
+
 }
