@@ -42,6 +42,17 @@ public enum ErrorCode {
     USER_NOT_AUTHENTICATED(9004, "User not authenticated"),
     USER_NOT_FOUND(9005, "User not found"),
 
+    //SOURCE 1000X
+    SOURCE_NAME_IS_REQUIRED(10001, "Name is required"),
+    UNIQUE_IDENTIFIER_IS_REQUIRED(10002, "Unique identifier is required"),
+    LOG_DELIMITER_IS_REQUIRED(10003, "Log delimiter is required"),
+    STRING_DELIMITER_IS_REQUIRED(10004, "String delimiter is required"),
+
+    //SOURCE 1100X
+    KEY_REPLACE_KEY_NAME_IS_REQUIRED(11001, "Key name is required"),
+    KEY_REPLACE_KEY_REPLACE_BY_IS_REQUIRED(11002, "Key replace by is required"),
+    KEY_REPLACE_DESTINATION_IS_REQUIRED(11003, "Destination is required"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");

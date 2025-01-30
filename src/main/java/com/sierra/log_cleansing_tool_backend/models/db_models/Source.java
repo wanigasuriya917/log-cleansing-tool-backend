@@ -57,7 +57,7 @@ public class Source {
     private String logDelimiter;
 
     @NonNull
-    @Column(name = "key_value_delimiter")
-    private String keyValueDelimiter;
+    @Column(name = "string_delimiter")
+    private String stringDelimiter;
 
 }
