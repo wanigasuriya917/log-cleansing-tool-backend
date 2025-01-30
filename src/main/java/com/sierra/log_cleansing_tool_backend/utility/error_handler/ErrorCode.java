@@ -53,6 +53,12 @@ public enum ErrorCode {
     KEY_REPLACE_KEY_REPLACE_BY_IS_REQUIRED(11002, "Key replace by is required"),
     KEY_REPLACE_DESTINATION_IS_REQUIRED(11003, "Destination is required"),
 
+    //SOURCE 1200X
+    DESTINATION_INVALID_ID(12001, "Invalid id"),
+    DESTINATION_ID_REQUIRED(12002, "Destination id required"),
+    DESTINATION_NAME_REQUIRED(12003, "Name required"),
+    DESTINATION_UNIQUE_FILE_NAME_REQUIRED(12004, "Unique file name required"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");

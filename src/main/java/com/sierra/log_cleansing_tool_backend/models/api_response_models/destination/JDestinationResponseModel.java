@@ -1,0 +1,48 @@
+package com.sierra.log_cleansing_tool_backend.models.api_response_models.destination;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.duplicate_removal.JDuplicateRemovalResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.source.JSourceResponseModel;
+
+import java.util.Date;
+
+public class JDestinationResponseModel {
+
+    @JsonProperty("id")
+    public long id;
+
+    @JsonProperty("executionLogic")
+    public JExecutionLogicResponseModel executionLogic;
+
+    @JsonProperty("source")
+    public JSourceResponseModel source;
+
+    @JsonProperty("duplicateRemoval")
+    public JDuplicateRemovalResponseModel duplicateRemoval;
+
+    @JsonProperty("name")
+    public String name;
+
+    @JsonProperty("uniqueFileName")
+    public String uniqueFileName;
+
+    @JsonProperty("isActive")
+    public int isActive;
+
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @JsonProperty("createdAt")
+    public Date createdAt;
+
+    @JsonProperty("createdBy")
+    public String createdBy;
+
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @JsonProperty("updatedAt")
+    public Date updatedAt;
+
+    @JsonProperty("updatedBy")
+    public String updatedBy;
+
+}
