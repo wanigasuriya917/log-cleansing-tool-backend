@@ -12,4 +12,6 @@ public interface ExecutionLogicRepository extends JpaRepository<ExecutionLogic, 
 
     ExecutionLogic findByIdAndIsActive(int id, int isActive);
 
+    ExecutionLogic findByNameAndIsActive(String name, int isActive);
+
 }

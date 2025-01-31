@@ -12,6 +12,6 @@ public interface IProcessingLogicService {
 
     ServiceResponseModal getProcessingLogic(JProcessingLogicRequestModel processingLogicRequestModel);
 
-    //ServiceResponseModal saveProcessingLogic(JProcessingLogicCreateRequestModel processingLogicCreateRequestModel);
+    ServiceResponseModal saveProcessingLogic(JProcessingLogicCreateRequestModel processingLogicCreateRequestModel);
 
 }

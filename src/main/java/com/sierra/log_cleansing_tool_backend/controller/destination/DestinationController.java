@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.destination.JDestinationCreateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.destination.JDestinationListRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.destination.JDestinationRequestModel;
-import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterCreateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.service.destination.IDestinationService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;

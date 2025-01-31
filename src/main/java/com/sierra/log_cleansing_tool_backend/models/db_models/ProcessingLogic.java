@@ -23,13 +23,19 @@ public class ProcessingLogic {
     private int id;
 
     @NonNull
-    @Column(name = "order_number")
-    private Integer orderNumber;
+    @ManyToOne
+    @JoinColumn(name = "execution_logic")
+    private ExecutionLogic executionLogic;
 
     @Nullable
     @ManyToOne
     @JoinColumn(name = "execution")
     private Execution execution;
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "log_filter")
+    private LogFilter logFilter;
 
     @Nullable
     @ManyToOne
@@ -41,10 +47,9 @@ public class ProcessingLogic {
     @JoinColumn(name = "processing_type")
     private ProcessingType processingType;
 
-    @Nullable
-    @ManyToOne
-    @JoinColumn(name = "log_filter")
-    private LogFilter logFilter;
+    @NonNull
+    @Column(name = "order_number")
+    private Integer orderNumber;
 
     @NonNull
     @Column(name = "is_active")

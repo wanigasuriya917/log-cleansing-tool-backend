@@ -12,5 +12,6 @@ public interface LogFilterRepository extends JpaRepository<LogFilter, Integer> {
 
     LogFilter findByIdAndIsActive(int id, int isActive);
 
+    LogFilter findByLogStringAndIsActive(String logString, int isActive);
 
 }

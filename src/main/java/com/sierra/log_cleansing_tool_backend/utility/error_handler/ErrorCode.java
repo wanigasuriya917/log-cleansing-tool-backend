@@ -27,7 +27,9 @@ public enum ErrorCode {
     //PROCESSING_LOGIC 700X
     PROCESSING_LOGIC_ID_IS_REQUIRED(7001, "id is required"),
     PROCESSING_LOGIC_INVALID_ID(7002, "invalid id"),
-    PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Filter type code is required"),
+    PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Execution name is required"),
+    PROCESSING_LOGIC_LOG_FILTER_NAME_IS_REQUIRED(7004, "Log filter name is required"),
+    PROCESSING_LOGIC_EXECUTION_LOGIC_NAME_IS_REQUIRED(7005, "Execution logic name is required"),
 
 
     //USER REGISTRATION 800X
