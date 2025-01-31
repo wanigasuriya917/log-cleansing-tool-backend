@@ -41,7 +41,7 @@ public class Destination {
     private String name;
 
     @NonNull
-    @Column(name = "unique_file_name") //TODO make unique
+    @Column(name = "unique_file_name")
     private String uniqueFileName;
 
     @NonNull

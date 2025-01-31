@@ -131,15 +131,6 @@ public class LogFilterService<T> implements ILogFilterService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getMessage());
             }
 
-            //TODO check the other parameters accordingly to the filter type
-
-//            if(filterType.getCode().equals("STRING_FILTER")){
-//                //check logValue
-//                if (logFilterCreateRequestModel.logValue == null) {
-//                    return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getMessage());
-//                }
-//            }
-
             if (logFilterCreateRequestModel.exactLikeCode == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getMessage());
             }
@@ -228,15 +219,6 @@ public class LogFilterService<T> implements ILogFilterService {
             if (logFilterUpdateRequestModel.logString == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getMessage());
             }
-
-            //TODO check the other parameters accordingly to the filter type
-
-//            if(filterType.getCode().equals("KEY_VALUE_FILTER")){
-//                //check logValue
-//                if (logFilterUpdateRequestModel.logValue == null) {
-//                    return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getMessage());
-//                }
-//            }
 
             if (logFilterUpdateRequestModel.exactLikeCode == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED.getMessage());
