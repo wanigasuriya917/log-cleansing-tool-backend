@@ -37,18 +37,18 @@ public class JProcessingLogicItemResponseModel {
     @JsonProperty("isActive")
     public int isActive;
 
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
-    @JsonProperty("createdAt")
-    public Date createdAt;
+//    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+//    @JsonProperty("createdAt")
+//    public Date createdAt;
 
-    @JsonProperty("createdBy")
-    public int createdBy;
+//    @JsonProperty("createdBy")
+//    public String createdBy;
 
-    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
-    @JsonProperty("updatedAt")
-    public Date updatedAt;
+//    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+//    @JsonProperty("updatedAt")
+//    public Date updatedAt;
 
-    @JsonProperty("updatedBy")
-    public int updatedBy;
+//    @JsonProperty("updatedBy")
+//    public String updatedBy;
 
 }

@@ -30,6 +30,7 @@ public enum ErrorCode {
     PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Execution name is required"),
     PROCESSING_LOGIC_LOG_FILTER_NAME_IS_REQUIRED(7004, "Log filter name is required"),
     PROCESSING_LOGIC_EXECUTION_LOGIC_NAME_IS_REQUIRED(7005, "Execution logic name is required"),
+    PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED(7006, "Execution id is required"),
 
 
     //USER REGISTRATION 800X

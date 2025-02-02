@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterCreateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicCreateRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicExecutionRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.processing_logic.JProcessingLogicItemResponseModel;
@@ -23,6 +24,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -148,58 +150,42 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
         }
     }
 
-//    /**
-//     * Save the Processing Logic
-//     * @param processingLogicCreateRequestModel
-//     * @return
-//     */
-//    public ServiceResponseModal saveProcessingLogic(JProcessingLogicCreateRequestModel processingLogicCreateRequestModel) {
-//
-//        try {
-//
-//            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//            if (authentication == null || !authentication.isAuthenticated()) {
-//                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_AUTHENTICATED.getCode()), ErrorCode.USER_NOT_AUTHENTICATED.getMessage());
-//            }
-//
-//            // Get the currentUser through principal object
-//            Object principal = authentication.getPrincipal();
-//            User currentUser = userService.getUserByPrincipal(principal);
-//            //System.out.println("hhhhhhhhhhhh");
-//
-//            if (currentUser == null) {
-//                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_FOUND.getCode()), ErrorCode.USER_NOT_FOUND.getMessage());
-//            }
-//
-//            if (processingLogicCreateRequestModel.executionName == null) {
-//                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED.getMessage());
-//            }
-//
-//            Execution execution = executionRepository.findByName(processingLogicCreateRequestModel.executionName);
-//            if (execution == null) {
-//                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED.getMessage());
-//            }
-//
-//
-//            ProcessingLogic processingLogic = new ProcessingLogic();
-//            processingLogic.setExecution(execution);
-//            processingLogic.setLogFilter(logFilter);
-//            processingLogic.setProcessingLogicSymbol(processingLogicSymbol);
-//            processingLogic.setDuplicateRemoval(duplicateRemoval);
-//            processingLogic.setProcessingType(processingType);
-//
-//            logFilterRepository.save(logFilter);
-//            ObjectMapper objectMapper = new ObjectMapper();
-//            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-//            objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-//            JLogFilterResponseModel logFilterResponseModel = objectMapper.convertValue(logFilter, JLogFilterResponseModel.class);
-//
-//            return new ServiceResponseModal(true, logFilterResponseModel, null, "");
-//
-//        } catch (Exception e) {
-//            e.fillInStackTrace();
-//            return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
-//        }
-//
-//    }
+    public ServiceResponseModal getProcessingLogicByExecutionId(JProcessingLogicExecutionRequestModel processingLogicExecutionRequestModel) {
+
+        try {
+            Execution execution = executionRepository.findById(processingLogicExecutionRequestModel.executionId);
+//            System.out.println(execution);
+            if (execution == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getMessage());
+            }
+            Sort sort = Sort.by(Sort.Direction.DESC, "orderNumber");
+            List<ProcessingLogic> processingLogics = processingLogicRepository.findByExecutionIdAndIsActive(execution.getId(), 1, sort);
+//            List<ProcessingLogic> processingLogics = processingLogicRepository.findByExecutionIdAndIsActiveOrdered(execution.getId(), 1, sort);
+
+            if (processingLogics == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_INVALID_ID.getCode()), ErrorCode.PROCESSING_LOGIC_INVALID_ID.getMessage());
+            }
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+
+
+            List<JProcessingLogicItemResponseModel> processingLogicItemResponseModels = processingLogics.stream()
+                    .map(a -> objectMapper.convertValue(a, JProcessingLogicItemResponseModel.class))
+                    .collect(Collectors.toList());
+//            List<JProcessingLogicItemResponseModel> processingLogicItemResponseModels = processingLogics.stream()
+//                    .sorted(Comparator.comparing(ProcessingLogic::getId))
+//                    .map(a -> objectMapper.convertValue(a, JProcessingLogicItemResponseModel.class))
+//                    .collect(Collectors.toList());
+            JProcessingLogicListResponseModel processingLogicListResponseModel = new JProcessingLogicListResponseModel();
+            processingLogicListResponseModel.data = processingLogicItemResponseModels;
+
+            return new ServiceResponseModal(true, processingLogicListResponseModel, null, "");
+
+        } catch (Exception e) {
+            e.fillInStackTrace();
+            return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
+        }
+    }
 }

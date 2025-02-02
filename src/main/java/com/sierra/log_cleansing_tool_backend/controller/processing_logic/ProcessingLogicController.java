@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterCreateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicCreateRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicExecutionRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicListRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
@@ -70,6 +71,22 @@ public class ProcessingLogicController {
             return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
         } catch (Exception ex) {
             return JsonUtil.generateResponseEntity(false,  String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
+
+    @GetMapping("/v1/processing_logic_execution")
+    public ResponseEntity<Map<String, Object>> getProcessingLogicByExecutionId(@RequestParam Map<String, Object> parameters) {
+        try {
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            JProcessingLogicExecutionRequestModel processingLogicExecutionRequestModel = objectMapper.convertValue(parameters, JProcessingLogicExecutionRequestModel.class);
+            ServiceResponseModal response = processingLogicService.getProcessingLogicByExecutionId(processingLogicExecutionRequestModel);
+            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+
+        } catch (Exception ex) {
+            logger.error("Exception occurred while getting processing logic: ", ex);
+            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
         }
     }
 }
