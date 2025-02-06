@@ -154,13 +154,11 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
 
         try {
             Execution execution = executionRepository.findById(processingLogicExecutionRequestModel.executionId);
-//            System.out.println(execution);
             if (execution == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getMessage());
             }
             Sort sort = Sort.by(Sort.Direction.DESC, "orderNumber");
             List<ProcessingLogic> processingLogics = processingLogicRepository.findByExecutionIdAndIsActive(execution.getId(), 1, sort);
-//            List<ProcessingLogic> processingLogics = processingLogicRepository.findByExecutionIdAndIsActiveOrdered(execution.getId(), 1, sort);
 
             if (processingLogics == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_INVALID_ID.getCode()), ErrorCode.PROCESSING_LOGIC_INVALID_ID.getMessage());
@@ -174,10 +172,6 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
             List<JProcessingLogicItemResponseModel> processingLogicItemResponseModels = processingLogics.stream()
                     .map(a -> objectMapper.convertValue(a, JProcessingLogicItemResponseModel.class))
                     .collect(Collectors.toList());
-//            List<JProcessingLogicItemResponseModel> processingLogicItemResponseModels = processingLogics.stream()
-//                    .sorted(Comparator.comparing(ProcessingLogic::getId))
-//                    .map(a -> objectMapper.convertValue(a, JProcessingLogicItemResponseModel.class))
-//                    .collect(Collectors.toList());
             JProcessingLogicListResponseModel processingLogicListResponseModel = new JProcessingLogicListResponseModel();
             processingLogicListResponseModel.data = processingLogicItemResponseModels;
 
