@@ -1,6 +1,7 @@
 package com.sierra.log_cleansing_tool_backend.controller.test;
 
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
+import com.sierra.log_cleansing_tool_backend.service.destination.LogService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.apache.http.HttpHost;
@@ -11,13 +12,19 @@ import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.ssl.SSLContexts;
-import org.elasticsearch.action.search.ClearScrollRequest;
-import org.elasticsearch.action.search.SearchScrollRequest;
+import org.elasticsearch.action.search.*;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.core.TimeValue;
+import org.elasticsearch.index.query.*;
+import org.elasticsearch.script.Script;
+import org.elasticsearch.script.ScriptType;
 import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
+import org.elasticsearch.search.aggregations.AggregationBuilders;
+import org.elasticsearch.search.aggregations.Aggregations;
+import org.elasticsearch.search.aggregations.bucket.terms.Terms;
+import org.elasticsearch.search.aggregations.metrics.TopHits;
 import org.elasticsearch.search.fetch.subphase.FetchSourceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -36,9 +43,6 @@ import org.elasticsearch.client.RequestOptions.Builder;
 import org.elasticsearch.client.Request;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import javax.net.ssl.SSLContext;
@@ -87,7 +91,8 @@ public class TestController {
                     .build();
 
             // Build RestHighLevelClient
-            RestClientBuilder builder = RestClient.builder(new HttpHost("152.42.222.247", 9200, "https"));
+//            RestClientBuilder builder = RestClient.builder(new HttpHost("152.42.222.247", 9200, "https"));
+            RestClientBuilder builder = RestClient.builder(new HttpHost("log-cleansing-elasticsearch.sierra-test.com", 443, "https"));
             builder.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider));
 
             builder.setRequestConfigCallback(requestConfigBuilder ->
@@ -95,7 +100,8 @@ public class TestController {
 
             client = new RestHighLevelClient(builder);
 //            searchDocuments("filebeat-*");
-            searchDocuments("logs-aa1.log*");
+            searchDocuments("logs-*");
+//            searchDocuments2("logs-*");
 
         } catch (Exception e) {
             System.err.println("Failed to initialize Elasticsearch client: " + e.getMessage());
@@ -123,116 +129,230 @@ public class TestController {
     private static void searchDocuments(String index) throws IOException {
 
         try {
-//            SearchRequest searchRequest = new SearchRequest(index);
-//            SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-//            searchSourceBuilder.query(QueryBuilders.matchAllQuery());
-//            searchRequest.source(searchSourceBuilder);
-//
-//            // Set up the timestamp range query
-//            String startTime = "2024-09-01T00:00:00"; // Replace with your start time
-//            String endTime = "2024-09-30T23:59:59"; // Replace with your end time
-//            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
-//
-//            // Include only the 'message' field
-//            String[] includeFields = new String[] {"message"};
-//            FetchSourceContext fetchSourceContext = new FetchSourceContext(true, includeFields, null);
-//            searchSourceBuilder.fetchSource(fetchSourceContext);
-//
-//            // Set size to a high number to fetch all documents, but beware of memory limits
-//            searchSourceBuilder.size(10000); // Adjust this based on your data and memory limits
-//
-//            searchRequest.source(searchSourceBuilder);
-//
-//            // Execute the search request
-//            SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
-//
-//            // Process the search response
-//            Arrays.stream(searchResponse.getHits().getHits())
-//                    .forEach(hit -> System.out.println(hit.getSourceAsMap().get("message")));
-
-
-            // Define the scroll context
-            final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1));
-
-            // Create a search request with scroll
+            // Define the search request for your index
             SearchRequest searchRequest = new SearchRequest(index);
             SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
 
-            // Define the timestamp range query
-            String startTime = "2024-10-01T00:00:00";
-            String endTime = "2024-10-30T23:59:59";
-            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
+            // Set size to 0 to exclude main hits
+            searchSourceBuilder.size(0);
 
-            // Include only the 'message' field
-            String[] includeFields = new String[] {"message"};
-            FetchSourceContext fetchSourceContext = new FetchSourceContext(true, includeFields, null);
-            searchSourceBuilder.fetchSource(fetchSourceContext);
 
-            searchSourceBuilder.size(5); // Set batch size
+// Build the wildcard queries
+// Match `message.keyword` containing `*srcip=112*`
+            WildcardQueryBuilder srcipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*srcip=112*");
+
+// Match `message.keyword` containing `*dstip=203*`
+            WildcardQueryBuilder dstipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*dstip=203*");
+
+// Match `message.keyword` containing `*action=close*`
+            WildcardQueryBuilder actionWildcard = QueryBuilders.wildcardQuery("message.keyword", "*action=close*");
+
+// Combine `dstipWildcard` and `actionWildcard` with `OR` logic
+            BoolQueryBuilder shouldQuery = QueryBuilders.boolQuery()
+                    .should(dstipWildcard)
+                    .should(actionWildcard)
+                    .minimumShouldMatch(1); // Ensure at least one condition matches
+
+// Combine `srcipWildcard` with the `shouldQuery` using `AND` logic
+            BoolQueryBuilder mustQuery = QueryBuilders.boolQuery()
+                    .must(srcipWildcard)
+                    .must(shouldQuery);
+
+            // Build the 'must' conditions, entire phrase is matched in the field
+            mustQuery.must(new MatchPhraseQueryBuilder("message", "srcip=112.135.209.155"));
+
+            // Define the range query for the `@timestamp` field
+            String startTime = "2025-01-01T00:00:00";
+            String endTime = "2025-01-31T23:59:59";
+            RangeQueryBuilder timestampRange = QueryBuilders.rangeQuery("@timestamp")
+                    .from(startTime)
+                    .to(endTime);
+
+// Combine the `mustQuery` with the timestamp range query
+            BoolQueryBuilder finalQuery = QueryBuilders.boolQuery()
+                    .must(mustQuery)
+                    .must(timestampRange);
+
+            // Set the combined query
+            searchSourceBuilder.query(finalQuery);
+
+            // Add a terms aggregation to group by "normalized_message" and count duplicates
+            searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
+                    .field("normalized_message")
+                    .minDocCount(1) // Minimum count of documents for a term to be included
+                    .subAggregation(
+                            AggregationBuilders.topHits("top_docs")
+                                    .size(1) // Number of hits to retrieve per bucket
+                                    .fetchSource(new String[]{"message"}, null)
+                    )
+            );
+
+            // Set the search source (query) for the request
             searchRequest.source(searchSourceBuilder);
-            searchRequest.scroll(scroll);
 
-            // Execute the initial search
+            // Execute the search request
             SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
 
-            // Process the search results
-//            while (true) {
-                for (SearchHit hit : searchResponse.getHits().getHits()) {
+            // Process only the aggregations
+            processAggregations(searchResponse);
 
-                    String log = hit.getSourceAsMap().get("message").toString();
-                    System.out.println(log);
-                    String delimiter = " "; // The symbol to break by
-                    // Split the string using the delimiter
-                    String[] parts = log.split(delimiter);
-                    // Print the result
-                    for (String part : parts) {
-                        System.out.println("==========part===========");
-                        System.out.println(part);
-                        String keyValueDelimiter = "="; // The symbol to break the key value pair
-                        // Split the string using the keyValueDelimiter
-                        String[] keyValuePair = part.split(keyValueDelimiter);
-                        if(keyValuePair.length == 2){
-                            // Print the result
-                            System.out.println("===key===:"+ keyValuePair[0]);
-                            System.out.println("===value=:"+ keyValuePair[1]);
-                        }
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                client.close(); // Always close the client when done
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
-                    }
-                    break;
-                }
+    private static void searchDocuments2(String index) throws IOException {
 
-                // Get the scroll ID from the response
-                String scrollId = searchResponse.getScrollId();
+        try {
 
-                // Create a new scroll request using the scroll ID
+// Define the scroll context (for batch fetching)
+            final Scroll scroll = new Scroll(TimeValue.timeValueMinutes(1));  // Set scroll timeout to 1 minute
+
+            // Define the search request for your index
+            SearchRequest searchRequest = new SearchRequest(index);  // Replace with your actual index
+            SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+
+            // Define the range query for the `@timestamp` field
+            String startTime = "2025-01-01T00:00:00";
+            String endTime = "2025-01-31T23:59:59";
+            searchSourceBuilder.query(QueryBuilders.rangeQuery("@timestamp").from(startTime).to(endTime));
+
+            // Increase the size to retrieve more documents in a single batch (e.g., 1000)
+            searchSourceBuilder.size(10000);  // Adjust size as per your requirements
+
+            // Specify that only the "message" field should be returned
+            searchSourceBuilder.fetchSource(new String[]{"message"}, null);  // Only retrieve the "message" field
+
+            // Add a terms aggregation to group by "message" and count duplicates
+            searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
+//                    .field("message.keyword")  // Use `.keyword` to ensure we group by exact message values
+                    .field("normalized_message")  // Use `.keyword` to ensure we group by exact message values
+                    .minDocCount(1)  // Minimum count of documents for a term to be included
+                    .subAggregation(
+                        AggregationBuilders.topHits("top_docs")
+                                .size(1) // Number of hits to retrieve per bucket
+                                .fetchSource(new String[]{"message"}, null)
+                    )
+            );
+
+            // Set the search source (query) for the request
+            searchRequest.source(searchSourceBuilder);
+            searchRequest.scroll(scroll);  // Apply the scroll context to the search request
+
+            // Execute the search request
+            SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+
+            // Retrieve the scroll ID from the initial response
+            String scrollId = searchResponse.getScrollId();
+
+            // Process the initial batch of search results and aggregations
+            processHits(searchResponse);
+            processAggregations(searchResponse);
+
+            // Continue scrolling to fetch additional batches, if available
+            while (true) {
+                // Create a search scroll request with the scroll ID
                 SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
-                scrollRequest.scroll(scroll);
+                scrollRequest.scroll(TimeValue.timeValueMinutes(1));  // Keep the scroll context alive for another minute
 
-                // Execute the scroll request
+                // Execute the scroll request to fetch the next batch of results
                 searchResponse = client.scroll(scrollRequest, RequestOptions.DEFAULT);
 
-                // If there are no more hits, break the loop
-                if (searchResponse.getHits().getHits().length == 0) {
-//                    break;
-                }
-//            }
+                // Process the results of the scroll batch
+                processHits(searchResponse);
+                processAggregations(searchResponse);
 
-            // Clear the scroll context
+                // Retrieve the new scroll ID
+                scrollId = searchResponse.getScrollId();
+
+                // Break out of the loop if no more hits are returned
+                if (searchResponse.getHits().getHits().length == 0) {
+                    break;
+                }
+            }
+
+//            // Clear the scroll context
             ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
             clearScrollRequest.addScrollId(searchResponse.getScrollId());
             client.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
 
-
         } catch (IOException e) {
-            System.err.println("IOException during search request: --start");
-            System.err.println(e.getMessage());
-            System.err.println("IOException during search request:--end");
             e.printStackTrace();
-        } catch (Exception e) {
-            System.err.println("Unexpected during search request: --start");
-            System.err.println(e.getMessage());
-            System.err.println("Unexpected during search request:--end");
-            e.printStackTrace();
+        } finally {
+            try {
+                client.close();  // Always close the client when done
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
         }
     }
+
+    private static void processHits(SearchResponse searchResponse) {
+
+        System.out.println("------Process Hits------");
+        // Handle the search hits (documents) in the response
+        if (searchResponse.getHits().getTotalHits().value > 0) {
+            System.out.println("Found " + searchResponse.getHits().getTotalHits().value + " documents in this batch.");
+            // Process each hit (document) in the response
+            searchResponse.getHits().forEach(hit -> {
+                // Extract the "message" field from the source
+                String message = (String) hit.getSourceAsMap().get("message");
+                if (message != null) {
+                    System.out.println("Message: " + message);
+                }else {
+                    System.out.println("Message is null");
+                }
+            });
+        } else {
+            System.out.println("No documents found in this batch.");
+        }
+    }
+
+    private static void processAggregations(SearchResponse searchResponse) {
+
+        System.out.println("------Process Aggregations------");
+        // Process the aggregations for duplicate "message" values
+        Aggregations aggregations = searchResponse.getAggregations();
+        if (aggregations != null) {
+            Terms messageTerms = aggregations.get("message_terms");
+            if (messageTerms != null) {
+                for (Terms.Bucket bucket : messageTerms.getBuckets()) {
+                    String key = bucket.getKeyAsString();
+                    long count = bucket.getDocCount();
+                    System.out.println("------Duplicate Message------");
+                    System.out.println("Key: " + key);
+                    System.out.println("Count: " + count);
+
+                    // Get the top hits for this bucket
+                    TopHits topHits = bucket.getAggregations().get("top_docs");
+                    for (SearchHit hit : topHits.getHits().getHits()) {
+                        String message = (String) hit.getSourceAsMap().get("message");
+                        System.out.println("Message: " + message);
+                        // Alter the message field dynamically
+                        String modifiedMessage = alterMessage(message);
+                        System.out.println("Modified Message: " + modifiedMessage);
+                    }
+                }
+            }else {
+                System.out.println("messageTerms is null.");
+            }
+        } else {
+            System.out.println("No aggregations found in the search response.");
+        }
+    }
+
+    // Method to modify the message field (e.g., replacing "logid" with "appleid")
+    private static String alterMessage(String message) {
+        // Replace "logid" with "appleid" dynamically
+//        return message.replace("logid", "appleid");
+        return message.replace(" type=", " apple=");
+    }
+
 }
