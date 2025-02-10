@@ -11,4 +11,5 @@ public class JLogFilterRequestModel {
     @NotNull
     @JsonProperty("id")
     public int id;
+
 }

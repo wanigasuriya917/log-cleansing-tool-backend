@@ -24,10 +24,7 @@ public class JLogFilterUpdateRequestModel {
     @JsonProperty("includeExcludeCode")
     public String includeExcludeCode;
 
-    @JsonProperty("logKey")
-    public String logKey;
-
-    @JsonProperty("logValue")
-    public String logValue;
+    @JsonProperty("logString")
+    public String logString;
 
 }

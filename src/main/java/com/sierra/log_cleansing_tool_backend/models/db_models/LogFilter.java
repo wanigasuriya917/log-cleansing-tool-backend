@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 
 import java.util.Date;
 
@@ -35,22 +36,29 @@ public class LogFilter {
     @JoinColumn(name = "include_exclude")
     private IncludeExclude includeExclude;
 
-    @NonNull
-    @Column(name = "log_key")
-    private String logKey;
-
-    @NonNull
-    @Column(name = "log_value")
-    private String logValue;
+    @Nullable
+    @Column(name = "log_string")
+    private String logString;
 
     @Column(name = "is_active")
     private int isActive = 1;
 
-    @NonNull
+    @Nullable
     @Column(name = "created_at")
     private Date createdAt;
 
-    @NonNull
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private User createdBy;
+
+    @Nullable
     @Column(name = "updated_at")
     private Date updatedAt;
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    private User updatedBy;
+
 }
