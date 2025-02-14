@@ -9,6 +9,9 @@ import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filte
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.destination.JDestinationItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.destination.JDestinationListResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.destination.JDestinationResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicItemResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicListResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.db_models.*;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
@@ -16,6 +19,8 @@ import com.sierra.log_cleansing_tool_backend.repository.*;
 import com.sierra.log_cleansing_tool_backend.repository.DestinationRepository;
 import com.sierra.log_cleansing_tool_backend.service.user.IUserService;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
+import org.elasticsearch.ResourceNotFoundException;
+import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
@@ -64,6 +69,35 @@ public class DestinationService<T> implements IDestinationService {
 
         return new ServiceResponseModal(true, destinationListResponseModel, null, "");
 
+    }
+
+    //Get Execution Logic by the source through destination
+    public ServiceResponseModal getExecutionLogicsForSource(int sourceId, int isActive) {
+        try {
+            List<ExecutionLogic> executionLogics = destinationRepository.getExecutionLogicsForSource(sourceId, 1);
+
+            if (executionLogics.isEmpty()) {
+                return new ServiceResponseModal(false, null,
+                        "No execution logic found for source id: " + sourceId, "NOT_FOUND");
+            }
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+
+            List<JExecutionLogicResponseModel> executionLogicResponseModels = executionLogics.stream()
+                    .map(el -> objectMapper.convertValue(el, JExecutionLogicResponseModel.class))
+                    .collect(Collectors.toList());
+
+            JExecutionLogicListResponseModel executionLogicListResponseModel = new JExecutionLogicListResponseModel();
+            executionLogicListResponseModel.data = executionLogicResponseModels;
+
+            return new ServiceResponseModal(true, executionLogicListResponseModel, null, "");
+
+        } catch (Exception e) {
+            return new ServiceResponseModal(false, null,
+                    "Failed to fetch execution logic", "INTERNAL_SERVER_ERROR");
+        }
     }
 
     /**
