@@ -5,7 +5,6 @@ import org.elasticsearch.action.search.SearchResponse;
 
 public interface ILogProcessingService {
 
-    ServiceResponseModal processLog(String elasticSearchIndex);
-    ServiceResponseModal processAggregations(String elasticSearchIndex);
+    ServiceResponseModal processAggregations(String elasticSearchIndex,String uniqueFileNameInDestination, String startTime, String endTime);
 
 }

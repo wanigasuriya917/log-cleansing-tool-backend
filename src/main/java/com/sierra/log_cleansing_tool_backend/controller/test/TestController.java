@@ -2,6 +2,8 @@ package com.sierra.log_cleansing_tool_backend.controller.test;
 
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.service.destination.LogService;
+import com.sierra.log_cleansing_tool_backend.service.log_processing.ILogProcessingService;
+import com.sierra.log_cleansing_tool_backend.service.log_processing.LogProcessingUpperService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.apache.http.HttpHost;
@@ -56,6 +58,11 @@ import java.util.Map;
 public class TestController {
 
     private static RestHighLevelClient client;
+
+    @Autowired
+    ILogProcessingService logProcessingService;
+    @Autowired
+    private LogProcessingUpperService logProcessingUpperService;
 
     @GetMapping("/v1/test1")
     public ResponseEntity<Map<String, Object>> test1() {
@@ -141,11 +148,14 @@ public class TestController {
 // Match `message.keyword` containing `*srcip=112*`
             WildcardQueryBuilder srcipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*srcip=112*");
 
+
+
 // Match `message.keyword` containing `*dstip=203*`
             WildcardQueryBuilder dstipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*dstip=203*");
 
 // Match `message.keyword` containing `*action=close*`
             WildcardQueryBuilder actionWildcard = QueryBuilders.wildcardQuery("message.keyword", "*action=close*");
+
 
 // Combine `dstipWildcard` and `actionWildcard` with `OR` logic
             BoolQueryBuilder shouldQuery = QueryBuilders.boolQuery()
@@ -175,6 +185,8 @@ public class TestController {
 
             // Set the combined query
             searchSourceBuilder.query(finalQuery);
+
+            System.out.println("Query  " + finalQuery);
 
             // Add a terms aggregation to group by "normalized_message" and count duplicates
             searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
@@ -355,4 +367,32 @@ public class TestController {
         return message.replace(" type=", " apple=");
     }
 
+
+//    @GetMapping("/v1/log_processing_aggregations")
+//    public ResponseEntity<Map<String, Object>> processAggregations() {
+//        try {
+//            var elasticSearchIndex = "logs-*";
+//            // Date range for the search
+//            String startTime = "2025-01-01T00:00:00";
+//            String endTime = "2025-01-31T23:59:59";
+//            ServiceResponseModal response = logProcessingService.processAggregations(elasticSearchIndex,uniqueFileNameInDestination, startTime, endTime);
+//            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+//        } catch (Exception ex) {
+//            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+//        }
+//    }
+    @GetMapping("/v1/log_processing_aggregations_upper")
+    public ResponseEntity<Map<String, Object>> processLogProcessings() {
+        try {
+            var elasticSearchIndex = "logs-*";
+            // Date range for the search
+            String startTime = "2025-01-01T00:00:00";
+            String endTime = "2025-01-31T23:59:59";
+            //String uniqueFileName = "unique_file_name1";
+            ServiceResponseModal response = logProcessingUpperService.processLogProcessings(elasticSearchIndex, startTime, endTime);
+            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+        } catch (Exception ex) {
+            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
 }

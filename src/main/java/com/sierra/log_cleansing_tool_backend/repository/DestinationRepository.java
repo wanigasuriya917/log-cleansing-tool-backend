@@ -29,4 +29,5 @@ public interface DestinationRepository extends JpaRepository<Destination, Intege
             @Param("sourceId") Integer sourceId,
             @Param("isActive") int isActive
     );
+
 }
