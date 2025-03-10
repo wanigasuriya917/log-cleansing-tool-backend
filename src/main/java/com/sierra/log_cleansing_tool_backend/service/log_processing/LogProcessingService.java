@@ -1,11 +1,13 @@
 package com.sierra.log_cleansing_tool_backend.service.log_processing;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.repository.DestinationRepository;
 import com.sierra.log_cleansing_tool_backend.service.destination.DestinationService;
+import com.sierra.log_cleansing_tool_backend.service.destination.LogService;
 import com.sierra.log_cleansing_tool_backend.service.processing_logic.ProcessingLogicService;
 import com.sierra.log_cleansing_tool_backend.service.source.ISourceService;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
@@ -49,6 +51,8 @@ public class LogProcessingService<T> implements ILogProcessingService {
     private DestinationService destinationService;
     @Autowired
     private ProcessingLogicService processingLogicService;
+    @Autowired
+    private LogService logService;
 
     private static class QueryGroup {
         List<QueryBuilder> queries = new ArrayList<>();
@@ -181,6 +185,26 @@ public class LogProcessingService<T> implements ILogProcessingService {
 //                                processAggregationResults(searchResponse);
                                 List<Map<String, Object>> aggregationData = processAggregationResults(searchResponse);
 
+                                // Get the original message from the aggregation results
+                                if (aggregationData != null && !aggregationData.isEmpty()) {
+                                    // Convert the results to string array for logging
+                                    String[] logMessages = aggregationData.stream()
+                                            .map(map -> {
+                                                // Extract only the originalMessage field
+                                                Object originalMsg = map.get("originalMessage");
+                                                return originalMsg != null ? originalMsg.toString() : "";
+                                            })
+                                            .filter(msg -> !msg.isEmpty()) // Filter out any empty messages
+                                            .toArray(String[]::new);
+
+                                    // Print the string array that will be logged
+                                    System.out.println("Log Messages to be written:");
+                                    for (String message : logMessages) {
+                                        System.out.println(message);
+                                    }
+                                    // Log the aggregation results
+                                    logService.writeToLogFile(uniqueFileNameInDestination, logMessages);
+                                }
 //                                response.setStatus(true);
 //                                response.setErrorCode(String.valueOf(ErrorCode.NO_ERROR.getCode()));
 //                                response.setMessage(ErrorCode.NO_ERROR.getMessage());
@@ -275,6 +299,7 @@ public class LogProcessingService<T> implements ILogProcessingService {
 //                    System.out.println("log filter string " + logString);
 //                    System.out.println("log filter ExactLike " + logFilterExactLike);
 //                    System.out.println("Wild Card Query " + wildcard);
+                    
                 }
             }
         }
