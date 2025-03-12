@@ -1,27 +1,26 @@
 package com.sierra.log_cleansing_tool_backend.service.log_filter;
 
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterCreateRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterDeleteRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.log_filter.JLogFilterUpdateRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterListResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
-import com.sierra.log_cleansing_tool_backend.models.db_models.ExactLike;
-import com.sierra.log_cleansing_tool_backend.models.db_models.FilterType;
-import com.sierra.log_cleansing_tool_backend.models.db_models.IncludeExclude;
-import com.sierra.log_cleansing_tool_backend.models.db_models.LogFilter;
+import com.sierra.log_cleansing_tool_backend.models.db_models.*;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
-import com.sierra.log_cleansing_tool_backend.repository.ExactLikeRepository;
-import com.sierra.log_cleansing_tool_backend.repository.FilterTypeRepository;
-import com.sierra.log_cleansing_tool_backend.repository.IncludeExcludeRepository;
-import com.sierra.log_cleansing_tool_backend.repository.LogFilterRepository;
+import com.sierra.log_cleansing_tool_backend.repository.*;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.sierra.log_cleansing_tool_backend.service.user.IUserService;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -45,6 +44,8 @@ public class LogFilterService<T> implements ILogFilterService {
 
     @Autowired
     private IncludeExcludeRepository includeExcludeRepository;
+    @Autowired
+    private IUserService userService;
 
     /**
      *
@@ -103,6 +104,20 @@ public class LogFilterService<T> implements ILogFilterService {
 
         try {
 
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication == null || !authentication.isAuthenticated()) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_AUTHENTICATED.getCode()), ErrorCode.USER_NOT_AUTHENTICATED.getMessage());
+            }
+
+            // Get the currentUser through principal object
+            Object principal = authentication.getPrincipal();
+            User currentUser = userService.getUserByPrincipal(principal);
+            //System.out.println("hhhhhhhhhhhh");
+
+            if (currentUser == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_FOUND.getCode()), ErrorCode.USER_NOT_FOUND.getMessage());
+            }
+
             if (logFilterCreateRequestModel.filterTypeCode == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_FILTER_TYPE_CODE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_FILTER_TYPE_CODE_IS_REQUIRED.getMessage());
             }
@@ -112,17 +127,8 @@ public class LogFilterService<T> implements ILogFilterService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_FILTER_TYPE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_FILTER_TYPE_CODE.getMessage());
             }
 
-            if (logFilterCreateRequestModel.logKey == null) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_KEY_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_KEY_IS_REQUIRED.getMessage());
-            }
-
-            //TODO check the other parameters accordingly to the filter type
-
-            if(filterType.getCode().equals("KEY_VALUE_FILTER")){
-                //check logValue
-                if (logFilterCreateRequestModel.logValue == null) {
-                    return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getMessage());
-                }
+            if (logFilterCreateRequestModel.logString == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getMessage());
             }
 
             if (logFilterCreateRequestModel.exactLikeCode == null) {
@@ -145,14 +151,15 @@ public class LogFilterService<T> implements ILogFilterService {
             }
 
             LogFilter logFilter = new LogFilter();
-            logFilter.setLogKey(logFilterCreateRequestModel.logKey);
-            logFilter.setLogValue(logFilterCreateRequestModel.logValue);
-            logFilter.setFilterType(filterType);
-            logFilter.setExactLike(exactLike);
-            logFilter.setIncludeExclude(includeExclude);
+            logFilter.setLogString(logFilterCreateRequestModel.logString);
+            logFilter.setFilterType(filterType);//NN
+            logFilter.setExactLike(exactLike);//NN
+            logFilter.setIncludeExclude(includeExclude);//NN
             logFilter.setIsActive(1);
             logFilter.setCreatedAt(new Date());
+            logFilter.setCreatedBy(currentUser);
             logFilter.setUpdatedAt(new Date());
+            logFilter.setUpdatedBy(currentUser);
 
             logFilterRepository.save(logFilter);
             ObjectMapper objectMapper = new ObjectMapper();
@@ -179,6 +186,18 @@ public class LogFilterService<T> implements ILogFilterService {
 
         try {
 
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication == null || !authentication.isAuthenticated()) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_AUTHENTICATED.getCode()), ErrorCode.USER_NOT_AUTHENTICATED.getMessage());
+            }
+
+            Object principal = authentication.getPrincipal();
+            User currentUser = userService.getUserByPrincipal(principal);
+
+            if (currentUser == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_FOUND.getCode()), ErrorCode.USER_NOT_FOUND.getMessage());
+            }
+
             if (logFilterUpdateRequestModel.id == 0) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_ID.getCode()), ErrorCode.LOG_FILTER_INVALID_ID.getMessage());
             }
@@ -197,17 +216,8 @@ public class LogFilterService<T> implements ILogFilterService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_FILTER_TYPE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_FILTER_TYPE_CODE.getMessage());
             }
 
-            if (logFilterUpdateRequestModel.logKey == null) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_KEY_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_KEY_IS_REQUIRED.getMessage());
-            }
-
-            //TODO check the other parameters accordingly to the filter type
-
-            if(filterType.getCode().equals("KEY_VALUE_FILTER")){
-                //check logValue
-                if (logFilterUpdateRequestModel.logValue == null) {
-                    return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_VALUE_IS_REQUIRED.getMessage());
-                }
+            if (logFilterUpdateRequestModel.logString == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getMessage());
             }
 
             if (logFilterUpdateRequestModel.exactLikeCode == null) {
@@ -227,13 +237,42 @@ public class LogFilterService<T> implements ILogFilterService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getCode()), ErrorCode.LOG_FILTER_INVALID_INCLUDE_EXCLUDE_CODE.getMessage());
             }
 
-
-            logFilter.setLogKey(logFilterUpdateRequestModel.logKey);
-            logFilter.setLogValue(logFilterUpdateRequestModel.logValue);
+            logFilter.setLogString(logFilterUpdateRequestModel.logString);
             logFilter.setFilterType(filterType);
             logFilter.setExactLike(exactLike);
             logFilter.setIncludeExclude(includeExclude);
             logFilter.setIsActive(1);
+            logFilter.setUpdatedAt(new Date());
+            logFilter.setUpdatedBy(currentUser);
+
+            logFilterRepository.save(logFilter);
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+            JLogFilterResponseModel logFilterResponseModel = objectMapper.convertValue(logFilter, JLogFilterResponseModel.class);
+
+            return new ServiceResponseModal(true, logFilterResponseModel, null, "");
+
+        } catch (Exception e) {
+            e.fillInStackTrace();
+            return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
+        }
+    }
+
+    public ServiceResponseModal deleteLogFilter(JLogFilterDeleteRequestModel logFilterDeleteRequestModel) {
+
+        try {
+
+            if (logFilterDeleteRequestModel.id == 0) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID_ID.getCode()), ErrorCode.LOG_FILTER_INVALID_ID.getMessage());
+            }
+
+            LogFilter logFilter = logFilterRepository.findByIdAndIsActive(logFilterDeleteRequestModel.id, 1);
+            if (logFilter == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID.getCode()), ErrorCode.LOG_FILTER_INVALID.getMessage());
+            }
+
+            logFilter.setIsActive(0);
             logFilter.setUpdatedAt(new Date());
 
             logFilterRepository.save(logFilter);

@@ -13,6 +13,7 @@ import com.sierra.log_cleansing_tool_backend.repository.UserRepository;
 import com.sierra.log_cleansing_tool_backend.security.JwtTokenProvider;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -102,4 +103,16 @@ public class UserService implements IUserService{
             return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
         }
     }
+
+    @Override
+    public User getUserByUuid(String uuid) {
+        return userRepository.findByUuid(uuid);
+    }
+
+    @Override
+    public User getUserByPrincipal(Object principal) {
+        UserDetails userDetails = (UserDetails)principal;
+        return this.getUserByUuid(userDetails.getUsername());
+    }
+
 }

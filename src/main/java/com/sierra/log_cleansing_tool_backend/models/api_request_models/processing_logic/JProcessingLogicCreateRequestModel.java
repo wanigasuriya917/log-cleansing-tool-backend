@@ -9,21 +9,27 @@ import javax.validation.constraints.NotNull;
 public class JProcessingLogicCreateRequestModel {
 
     @NotNull
+    @JsonProperty("executionLogicName")
+    public String executionLogicName;
+
+    @NotNull
     @JsonProperty("executionName")
     public String executionName;
+
+    @NotNull
+    @JsonProperty("logFilterLogString")
+    public String logFilterLogString;
+
+    @NotNull
+    @JsonProperty("processingLogicSymbolCode")
+    public String processingLogicSymbolCode;
 
     @NotNull
     @JsonProperty("processingTypeCode")
     public String processingTypeCode;
 
     @NotNull
-    @JsonProperty("processingLogicSymbolCode")
-    public String processingLogicSymbolCode;
-
-    @JsonProperty("duplicateRemovalCountKey")
-    public String duplicateRemovalCountKey;
-
-    @JsonProperty("logFilterIsActive")
-    public String logFilterIsActive;
+    @JsonProperty("orderNumber")
+    public int orderNumber;
 
 }

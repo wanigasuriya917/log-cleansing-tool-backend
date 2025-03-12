@@ -6,7 +6,6 @@ public enum ErrorCode {
     INVALID_DATE_FORMAT(4001, "Invalid date format"),
     UNIDENTIFIED_EXCEPTION(4002, "Unidentified exception"),
     MISSING_FIELDS(4003, "Invalid fields"),
-    INVALID_UUID(4004, "Invalid uuid"),
 
 
     // HOME 500X
@@ -17,8 +16,8 @@ public enum ErrorCode {
     LOG_FILTER_INVALID_ID(6002, "Invalid id"),
     LOG_FILTER_FILTER_TYPE_CODE_IS_REQUIRED(6003, "Filter type code is required"),
     LOG_FILTER_INVALID_FILTER_TYPE_CODE(6004, "Invalid filter type code"),
-    LOG_FILTER_LOG_KEY_IS_REQUIRED(6005, "Log key is required"),
-    LOG_FILTER_LOG_VALUE_IS_REQUIRED(6006, "Log value is required"),
+    LOG_FILTER_LOG_STRING_IS_REQUIRED(6005, "log String is required"),
+    //LOG_FILTER_LOG_VALUE_IS_REQUIRED(6006, "Log value is required"),
     LOG_FILTER_INVALID(6007, "Invalid log filter"),
     LOG_FILTER_EXACT_LIKE_CODE_IS_REQUIRED(6008, "Exact like code is required"),
     LOG_FILTER_INVALID_EXACT_LIKE_CODE(6009, "Invalid exact like code"),
@@ -28,7 +27,10 @@ public enum ErrorCode {
     //PROCESSING_LOGIC 700X
     PROCESSING_LOGIC_ID_IS_REQUIRED(7001, "id is required"),
     PROCESSING_LOGIC_INVALID_ID(7002, "invalid id"),
-    PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Filter type code is required"),
+    PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Execution name is required"),
+    PROCESSING_LOGIC_LOG_FILTER_NAME_IS_REQUIRED(7004, "Log filter name is required"),
+    PROCESSING_LOGIC_EXECUTION_LOGIC_NAME_IS_REQUIRED(7005, "Execution logic name is required"),
+    PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED(7006, "Execution id is required"),
 
 
     //USER REGISTRATION 800X
@@ -40,6 +42,31 @@ public enum ErrorCode {
     USER_LOGIN_EMAIL_IS_REQUIRED(9001, "email is required"),
     USER_LOGIN_PASSWORD_IS_REQUIRED(9002, "password is required"),
     USER_LOGIN_INVALID_EMAIL_OR_PASSWORD(9003, "invalid email or password"),
+    USER_NOT_AUTHENTICATED(9004, "User not authenticated"),
+    USER_NOT_FOUND(9005, "User not found"),
+
+    //SOURCE 1000X
+    SOURCE_NAME_IS_REQUIRED(10001, "Name is required"),
+    UNIQUE_IDENTIFIER_IS_REQUIRED(10002, "Unique identifier is required"),
+    LOG_DELIMITER_IS_REQUIRED(10003, "Log delimiter is required"),
+    STRING_DELIMITER_IS_REQUIRED(10004, "String delimiter is required"),
+
+    //KEY REPLACE 1100X
+    KEY_REPLACE_KEY_NAME_IS_REQUIRED(11001, "Key name is required"),
+    KEY_REPLACE_KEY_REPLACE_BY_IS_REQUIRED(11002, "Key replace by is required"),
+    KEY_REPLACE_DESTINATION_IS_REQUIRED(11003, "Destination is required"),
+    KEY_REPLACE_INVALID_ID(11004, "Key replace invalid id"),
+    KEY_REPLACE_INVALID_KEY_NAME(11005, "Key replace invalid key name"),
+
+    //DESTINATION 1200X
+    DESTINATION_INVALID_ID(12001, "Invalid id"),
+    DESTINATION_ID_REQUIRED(12002, "Destination id required"),
+    DESTINATION_NAME_REQUIRED(12003, "Name required"),
+    DESTINATION_UNIQUE_FILE_NAME_REQUIRED(12004, "Unique file name required"),
+
+    //EXECUTION LOGIC 1300X
+    EXECUTION_LOGIC_INVALID_ID(13001, "Invalid id"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");

@@ -5,8 +5,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 
 import java.util.Date;
+
 
 @Data
 @AllArgsConstructor
@@ -22,27 +24,53 @@ public class ProcessingLogic {
 
     @NonNull
     @ManyToOne
+    @JoinColumn(name = "execution_logic")
+    private ExecutionLogic executionLogic;
+
+    @Nullable
+    @ManyToOne
     @JoinColumn(name = "execution")
     private Execution execution;
 
-    @NonNull
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "log_filter")
+    private LogFilter logFilter;
+
+    @Nullable
     @ManyToOne
     @JoinColumn(name = "processing_logic_symbol")
     private ProcessingLogicSymbol processingLogicSymbol;
 
-    @NonNull
+    @Nullable
     @ManyToOne
     @JoinColumn(name = "processing_type")
     private ProcessingType processingType;
 
     @NonNull
-    @ManyToOne
-    @JoinColumn(name = "duplicate_removal")
-    private DuplicateRemoval duplicateRemoval;
+    @Column(name = "order_number")
+    private Integer orderNumber;
 
     @NonNull
+    @Column(name = "is_active")
+    private Integer isActive = 1;
+
+    @Nullable
+    @Column(name = "created_at")
+    private Date createdAt;
+
+    @Nullable
     @ManyToOne
-    @JoinColumn(name = "log_filter")
-    private LogFilter logFilter;
+    @JoinColumn(name = "created_by")
+    private User createdBy;
+
+    @Nullable
+    @Column(name = "updated_at")
+    private Date updatedAt;
+
+    @Nullable
+    @ManyToOne
+    @JoinColumn(name = "updated_by")
+    private User updatedBy;
 
 }
