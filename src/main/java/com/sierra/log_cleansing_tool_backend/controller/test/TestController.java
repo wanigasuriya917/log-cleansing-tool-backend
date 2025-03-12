@@ -30,9 +30,7 @@ import org.elasticsearch.search.aggregations.metrics.TopHits;
 import org.elasticsearch.search.fetch.subphase.FetchSourceContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import org.elasticsearch.action.get.GetRequest;
 import org.elasticsearch.action.get.GetResponse;
@@ -149,7 +147,6 @@ public class TestController {
             WildcardQueryBuilder srcipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*srcip=112*");
 
 
-
 // Match `message.keyword` containing `*dstip=203*`
             WildcardQueryBuilder dstipWildcard = QueryBuilders.wildcardQuery("message.keyword", "*dstip=203*");
 
@@ -244,13 +241,13 @@ public class TestController {
             // Add a terms aggregation to group by "message" and count duplicates
             searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
 //                    .field("message.keyword")  // Use `.keyword` to ensure we group by exact message values
-                    .field("normalized_message")  // Use `.keyword` to ensure we group by exact message values
-                    .minDocCount(1)  // Minimum count of documents for a term to be included
-                    .subAggregation(
-                        AggregationBuilders.topHits("top_docs")
-                                .size(1) // Number of hits to retrieve per bucket
-                                .fetchSource(new String[]{"message"}, null)
-                    )
+                            .field("normalized_message")  // Use `.keyword` to ensure we group by exact message values
+                            .minDocCount(1)  // Minimum count of documents for a term to be included
+                            .subAggregation(
+                                    AggregationBuilders.topHits("top_docs")
+                                            .size(1) // Number of hits to retrieve per bucket
+                                            .fetchSource(new String[]{"message"}, null)
+                            )
             );
 
             // Set the search source (query) for the request
@@ -318,7 +315,7 @@ public class TestController {
                 String message = (String) hit.getSourceAsMap().get("message");
                 if (message != null) {
                     System.out.println("Message: " + message);
-                }else {
+                } else {
                     System.out.println("Message is null");
                 }
             });
@@ -352,7 +349,7 @@ public class TestController {
                         System.out.println("Modified Message: " + modifiedMessage);
                     }
                 }
-            }else {
+            } else {
                 System.out.println("messageTerms is null.");
             }
         } else {
@@ -367,33 +364,33 @@ public class TestController {
         return message.replace(" type=", " apple=");
     }
 
-
-//    @GetMapping("/v1/log_processing_aggregations")
-//    public ResponseEntity<Map<String, Object>> processAggregations() {
+    //    @GetMapping("/v1/log_processing_aggregations_upper")
+//    public ResponseEntity<Map<String, Object>> processLogProcessings() {
 //        try {
 //            var elasticSearchIndex = "logs-*";
 //            // Date range for the search
 //            String startTime = "2025-01-01T00:00:00";
 //            String endTime = "2025-01-31T23:59:59";
-//            ServiceResponseModal response = logProcessingService.processAggregations(elasticSearchIndex,uniqueFileNameInDestination, startTime, endTime);
+//            //String uniqueFileName = "unique_file_name1";
+//            ServiceResponseModal response = logProcessingUpperService.processLogProcessings(elasticSearchIndex, startTime, endTime);
 //            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
 //        } catch (Exception ex) {
 //            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
 //        }
 //    }
-    @GetMapping("/v1/log_processing_aggregations_upper")
-    public ResponseEntity<Map<String, Object>> processLogProcessings() {
+    @PostMapping("/v1/log_processing_aggregations_upper")
+    public ResponseEntity<Map<String, Object>> processLogProcessings(@RequestBody Map<String, Object> payload) {
         try {
-            var elasticSearchIndex = "logs-*";
             // Date range for the search
-            String startTime = "2025-01-01T00:00:00";
-            String endTime = "2025-01-31T23:59:59";
+            var elasticSearchIndex = (String) payload.get("elasticSearchIndex");
+            String startTime = (String) payload.get("startTime");
+            String endTime = (String) payload.get("endTime");
+
             //String uniqueFileName = "unique_file_name1";
             ServiceResponseModal response = logProcessingUpperService.processLogProcessings(elasticSearchIndex, startTime, endTime);
             return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
         } catch (Exception ex) {
             return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
         }
-
     }
 }
