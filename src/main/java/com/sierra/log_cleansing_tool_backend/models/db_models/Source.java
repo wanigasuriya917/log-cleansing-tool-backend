@@ -60,4 +60,8 @@ public class Source {
     @Column(name = "string_delimiter")
     private String stringDelimiter;
 
+    @NonNull
+    @Column(name = "elastic_search_index")
+    private String elasticSearchIndex;
+
 }

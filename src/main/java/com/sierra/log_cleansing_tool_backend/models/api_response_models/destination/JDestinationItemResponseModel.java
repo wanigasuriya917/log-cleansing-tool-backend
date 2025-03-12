@@ -28,16 +28,16 @@ public class JDestinationItemResponseModel {
     @JsonProperty("isActive")
     public String isActive;
 
-    @JsonProperty("createdAt")
-    public String createdAt;
-
-    @JsonProperty("createdBy")
-    public String createdBy;
-
-    @JsonProperty("updatedAt")
-    public String updatedAt;
-
-    @JsonProperty("updatedBy")
-    public String updatedBy;
+//    @JsonProperty("createdAt")
+//    public String createdAt;
+//
+//    @JsonProperty("createdBy")
+//    public String createdBy;
+//
+//    @JsonProperty("updatedAt")
+//    public String updatedAt;
+//
+//    @JsonProperty("updatedBy")
+//    public String updatedBy;
 
 }

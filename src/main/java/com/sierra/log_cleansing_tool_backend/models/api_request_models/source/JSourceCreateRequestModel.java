@@ -21,4 +21,8 @@ public class JSourceCreateRequestModel {
 
     @JsonProperty("string_delimiter")
     public String stringDelimiter;
+
+    @JsonProperty("elastic_search_index")
+    public String elasticSearchIndex;
+
 }
