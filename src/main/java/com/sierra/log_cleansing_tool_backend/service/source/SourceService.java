@@ -120,6 +120,7 @@ public class SourceService<T> implements ISourceService {
             source.setUniqueIdentifier(sourceCreateRequestModel.uniqueIdentifier);
             source.setLogDelimiter(sourceCreateRequestModel.logDelimiter);
             source.setStringDelimiter(sourceCreateRequestModel.stringDelimiter);
+            source.setElasticSearchIndex(sourceCreateRequestModel.elasticSearchIndex);
             source.setIsActive(1);
             source.setCreatedAt(new Date());
             source.setCreatedBy(currentUser);
