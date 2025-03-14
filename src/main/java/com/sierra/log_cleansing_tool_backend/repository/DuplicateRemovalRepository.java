@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface DuplicateRemovalRepository extends JpaRepository<DuplicateRemoval, Integer> {
 
-    DuplicateRemoval findByCountSendKey(String countSendKey);
+    DuplicateRemoval findByCountSendIndex(String countSendIndex);
 
 }

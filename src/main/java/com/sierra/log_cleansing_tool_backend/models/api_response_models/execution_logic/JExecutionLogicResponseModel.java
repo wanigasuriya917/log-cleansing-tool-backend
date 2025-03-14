@@ -10,7 +10,7 @@ public class JExecutionLogicResponseModel {
     @JsonProperty("name")
     public String name;
 
-    @JsonProperty("is_active")
+    @JsonProperty("isActive")
     public String isActive;
 
 }

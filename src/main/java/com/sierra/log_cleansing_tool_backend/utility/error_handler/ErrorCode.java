@@ -65,6 +65,8 @@ public enum ErrorCode {
     DESTINATION_ID_REQUIRED(12002, "Destination id required"),
     DESTINATION_NAME_REQUIRED(12003, "Name required"),
     DESTINATION_UNIQUE_FILE_NAME_REQUIRED(12004, "Unique file name required"),
+    DESTINATION_EXECUTION_LOGIC_NAME_REQUIRED(12005, "Destination execution logic name required"),
+    DESTINATION_SOURCE_NAME_REQUIRED(12006, "Destination source name required"),
 
     //EXECUTION LOGIC 1300X
     EXECUTION_LOGIC_INVALID_ID(13001, "Invalid id"),
