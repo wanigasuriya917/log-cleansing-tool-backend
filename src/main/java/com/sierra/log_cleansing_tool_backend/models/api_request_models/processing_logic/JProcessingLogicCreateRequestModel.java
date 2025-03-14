@@ -32,4 +32,7 @@ public class JProcessingLogicCreateRequestModel {
     @JsonProperty("orderNumber")
     public int orderNumber;
 
+//    @JsonProperty("isActive")
+//    public int isActive;
+
 }

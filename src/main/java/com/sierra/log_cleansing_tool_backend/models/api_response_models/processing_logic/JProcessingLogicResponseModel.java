@@ -44,5 +44,4 @@ public class JProcessingLogicResponseModel {
     @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @JsonProperty("updatedAt")
     public Date updatedAt;
-
 }

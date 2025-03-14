@@ -1,9 +1,14 @@
 package com.sierra.log_cleansing_tool_backend.models.api_response_models.destination;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.duplicate_removal.JDuplicateRemovalResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.source.JSourceResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.user.JUserItemResponseModel;
+
+import java.util.Date;
 
 public class JDestinationItemResponseModel {
 
@@ -14,7 +19,7 @@ public class JDestinationItemResponseModel {
     public String name;
 
     @JsonProperty("executionLogic")
-    public JExecutionLogicResponseModel executionLogic;
+    public JExecutionLogicItemResponseModel executionLogic;
 
     @JsonProperty("source")
     public JSourceResponseModel source;
@@ -28,16 +33,18 @@ public class JDestinationItemResponseModel {
     @JsonProperty("isActive")
     public String isActive;
 
-//    @JsonProperty("createdAt")
-//    public String createdAt;
-//
-//    @JsonProperty("createdBy")
-//    public String createdBy;
-//
-//    @JsonProperty("updatedAt")
-//    public String updatedAt;
-//
-//    @JsonProperty("updatedBy")
-//    public String updatedBy;
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @JsonProperty("createdAt")
+    public Date createdAt;
+
+    @JsonProperty("createdBy")
+    public JUserItemResponseModel createdBy;
+
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @JsonProperty("updatedAt")
+    public Date updatedAt;
+
+    @JsonProperty("updatedBy")
+    public JUserItemResponseModel updatedBy;
 
 }

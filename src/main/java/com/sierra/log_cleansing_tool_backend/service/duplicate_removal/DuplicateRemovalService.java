@@ -32,7 +32,6 @@ public class DuplicateRemovalService<T> implements IDuplicateRemovalService {
         List<JDuplicateRemovalResponseModel> logFilterItemResponseModels = duplicateRemovals.stream()
                 .map(a -> objectMapper.convertValue(a, JDuplicateRemovalResponseModel.class))
                 .collect(Collectors.toList());
-
         JDuplicateRemovalListResponseModel duplicateRemovalListResponseModel = new JDuplicateRemovalListResponseModel();
         duplicateRemovalListResponseModel.data = logFilterItemResponseModels;
 

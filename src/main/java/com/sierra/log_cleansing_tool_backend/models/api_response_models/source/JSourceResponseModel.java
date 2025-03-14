@@ -1,6 +1,12 @@
 package com.sierra.log_cleansing_tool_backend.models.api_response_models.source;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.filter_type.JFilterTypeResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.user.JUserItemResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.user.JUserRegisterResponseModel;
+
+import java.util.Date;
 
 public class JSourceResponseModel {
     @JsonProperty("id")
@@ -9,31 +15,33 @@ public class JSourceResponseModel {
     @JsonProperty("name")
     public String name;
 
-    @JsonProperty("unique_identifier")
+    @JsonProperty("uniqueIdentifier")
     public String uniqueIdentifier;
 
-    @JsonProperty("is_active")
+    @JsonProperty("isActive")
     public String isActive;
 
-    @JsonProperty("created_at")
-    public String createdAt;
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @JsonProperty("createdAt")
+    public Date createdAt;
 
-    @JsonProperty("created_by")
-    public String createdBy;
+    @JsonProperty("createdBy")
+    public JUserItemResponseModel createdBy;
 
-    @JsonProperty("updated_at")
-    public String updatedAt;
+    @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @JsonProperty("updatedAt")
+    public Date updatedAt;
 
-    @JsonProperty("updated_by")
-    public String updatedBy;
+    @JsonProperty("updatedBy")
+    public JUserItemResponseModel updatedBy;
 
-    @JsonProperty("log_delimiter")
+    @JsonProperty("logDelimiter")
     public String logDelimiter;
 
-    @JsonProperty("string_delimiter")
+    @JsonProperty("stringDelimiter")
     public String stringDelimiter;
 
-    @JsonProperty("elastic_search_index")
+    @JsonProperty("elasticSearchIndex")
     public String elasticSearchIndex;
 
 }
