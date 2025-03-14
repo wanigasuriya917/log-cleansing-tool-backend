@@ -1,7 +1,11 @@
 package com.sierra.log_cleansing_tool_backend.service.duplicate_removal;
 
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.duplicate_removal.JDuplicateRemovalRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.key_replace.JKeyReplaceCreateRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.key_replace.JKeyReplaceRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 
 public interface IDuplicateRemovalService {
     ServiceResponseModal getDuplicateRemovals();
+    ServiceResponseModal getDuplicateRemovalByIndex(JDuplicateRemovalRequestModel duplicateRemovalRequestModel);
 }

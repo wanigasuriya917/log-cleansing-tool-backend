@@ -73,16 +73,15 @@ public class KeyReplaceService<T> implements IKeyReplaceService {
 
         try {
             KeyReplace keyReplace = keyReplaceRepository.findByKeyNameAndIsActive(keyReplaceRequestModel.keyName, 1);
-//            System.out.println("keyReplace" + keyReplace);
             if (keyReplace == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.KEY_REPLACE_INVALID_KEY_NAME.getCode()), ErrorCode.KEY_REPLACE_INVALID_KEY_NAME.getMessage());
             }
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-            JKeyReplaceResponseModel keyReplaceResponseModel = objectMapper.convertValue(keyReplace, JKeyReplaceResponseModel.class);
+            JKeyReplaceItemResponseModel keyReplaceItemResponseModel = objectMapper.convertValue(keyReplace, JKeyReplaceItemResponseModel.class);
 
-            return new ServiceResponseModal(true, keyReplaceResponseModel, null, "");
+            return new ServiceResponseModal(true, keyReplaceItemResponseModel, null, "");
 
         } catch (Exception e) {
             e.fillInStackTrace();

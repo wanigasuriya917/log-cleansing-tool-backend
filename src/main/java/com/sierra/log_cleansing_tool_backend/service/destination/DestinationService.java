@@ -47,6 +47,10 @@ public class DestinationService<T> implements IDestinationService {
     private ExecutionRepository executionRepository;
     @Autowired
     private ExecutionLogicRepository executionLogicRepository;
+    @Autowired
+    private SourceRepository sourceRepository;
+    @Autowired
+    private DuplicateRemovalRepository duplicateRemovalRepository;
 
 
     /**
@@ -154,10 +158,27 @@ System.out.println(destination);
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_UNIQUE_FILE_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_UNIQUE_FILE_NAME_REQUIRED.getMessage());
             }
 
+            if (destinationCreateRequestModel.executionLogicName == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_EXECUTION_LOGIC_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_EXECUTION_LOGIC_NAME_REQUIRED.getMessage());
+            }
+            ExecutionLogic executionLogic = executionLogicRepository.findByNameAndIsActive(destinationCreateRequestModel.executionLogicName, 1);
+
+            if (destinationCreateRequestModel.sourceName == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getMessage());
+            }
+            Source source = sourceRepository.findByName(destinationCreateRequestModel.sourceName);
+
+            if (destinationCreateRequestModel.duplicateRemovalIndex == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getMessage());
+            }
+            DuplicateRemoval duplicateRemoval = duplicateRemovalRepository.findByCountSendIndex(destinationCreateRequestModel.duplicateRemovalIndex);
 
             Destination destination = new Destination();
             destination.setName(destinationCreateRequestModel.name);
             destination.setUniqueFileName(destinationCreateRequestModel.uniqueFileName);
+            destination.setExecutionLogic(executionLogic);
+            destination.setSource(source);
+            destination.setDuplicateRemoval(duplicateRemoval);
             destination.setIsActive(1);
             destination.setCreatedAt(new Date());
             destination.setCreatedBy(currentUser);

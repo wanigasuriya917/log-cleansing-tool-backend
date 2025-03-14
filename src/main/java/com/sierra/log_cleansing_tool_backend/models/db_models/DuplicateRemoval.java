@@ -23,6 +23,6 @@ public class DuplicateRemoval {
     private Boolean countSendRequired;
 
     @NonNull
-    @Column(name = "count_send_key")
-    private String countSendKey;
+    @Column(name = "count_send_index")
+    private String countSendIndex;
 }
