@@ -7,8 +7,8 @@ public class JDuplicateRemovalResponseModel {
     @JsonProperty("id")
     public long id;
 
-    @JsonProperty("countSendKey")
-    public String countSendKey;
+    @JsonProperty("countSendIndex")
+    public String countSendIndex;
 
     @JsonProperty("countSendRequired")
     public String countSendRequired;

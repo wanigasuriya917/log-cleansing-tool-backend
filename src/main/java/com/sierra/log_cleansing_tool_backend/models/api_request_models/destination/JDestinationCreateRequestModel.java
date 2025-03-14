@@ -17,8 +17,8 @@ public class JDestinationCreateRequestModel {
     public String sourceName;
 
     @NotNull
-    @JsonProperty("duplicateRemovalKeyName")
-    public String duplicateRemovalKeyName;
+    @JsonProperty("duplicateRemovalIndex")
+    public String duplicateRemovalIndex;
 
     @JsonProperty("name")
     public String name;
