@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.duplicate_removal.JDuplicateRemovalResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.source.JSourceResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.user.JUserItemResponseModel;
 
 import java.util.Date;
 
@@ -36,13 +37,13 @@ public class JDestinationResponseModel {
     public Date createdAt;
 
     @JsonProperty("createdBy")
-    public String createdBy;
+    public JUserItemResponseModel createdBy;
 
     @JsonFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @JsonProperty("updatedAt")
     public Date updatedAt;
 
     @JsonProperty("updatedBy")
-    public String updatedBy;
+    public JUserItemResponseModel updatedBy;
 
 }

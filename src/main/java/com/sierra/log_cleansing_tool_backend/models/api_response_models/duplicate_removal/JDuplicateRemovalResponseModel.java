@@ -7,10 +7,10 @@ public class JDuplicateRemovalResponseModel {
     @JsonProperty("id")
     public long id;
 
-    @JsonProperty("is_count")
-    public Float is_count;
+    @JsonProperty("countSendKey")
+    public String countSendKey;
 
-    @JsonProperty("countKey")
-    public String countKey;
+    @JsonProperty("countSendRequired")
+    public String countSendRequired;
 
 }

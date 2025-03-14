@@ -115,9 +115,9 @@ public class DestinationService<T> implements IDestinationService {
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-            JDestinationResponseModel destinationResponseModel = objectMapper.convertValue(destination, JDestinationResponseModel.class);
-
-            return new ServiceResponseModal(true, destinationResponseModel, null, "");
+            JDestinationItemResponseModel destinationItemResponseModel = objectMapper.convertValue(destination, JDestinationItemResponseModel.class);
+System.out.println(destination);
+            return new ServiceResponseModal(true, destinationItemResponseModel, null, "");
 
         } catch (Exception e) {
             e.fillInStackTrace();
@@ -142,7 +142,6 @@ public class DestinationService<T> implements IDestinationService {
             // Get the currentUser through principal object
             Object principal = authentication.getPrincipal();
             User currentUser = userService.getUserByPrincipal(principal);
-
             if (currentUser == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_FOUND.getCode()), ErrorCode.USER_NOT_FOUND.getMessage());
             }
@@ -164,7 +163,6 @@ public class DestinationService<T> implements IDestinationService {
             destination.setCreatedBy(currentUser);
             destination.setUpdatedAt(new Date());
             destination.setUpdatedBy(currentUser);
-
             destinationRepository.save(destination);
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

@@ -119,23 +119,29 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
             }
 
             Execution execution = executionRepository.findByNameAndIsActive(processingLogicCreateRequestModel.executionName, 1);
+            if (execution == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getMessage());
+            }
+
             LogFilter logFilter = logFilterRepository.findByLogStringAndIsActive(processingLogicCreateRequestModel.logFilterLogString, 1);
             ProcessingLogicSymbol processingLogicSymbol = processingLogicSymbolRepository.findByCode(processingLogicCreateRequestModel.processingLogicSymbolCode);
             ProcessingType processingType = processingTypeRepository.findByCode(processingLogicCreateRequestModel.processingTypeCode);
-
+            if (processingType == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_PROCESSING_TYPE_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_PROCESSING_TYPE_IS_REQUIRED.getMessage());
+            }
 
             ProcessingLogic processingLogic = new ProcessingLogic();
-            processingLogic.setExecutionLogic(executionLogic);
-            processingLogic.setExecution(execution);
-            processingLogic.setLogFilter(logFilter);
-            processingLogic.setProcessingLogicSymbol(processingLogicSymbol);
-            processingLogic.setProcessingType(processingType);
-            processingLogic.setOrderNumber(processingLogicCreateRequestModel.orderNumber);
-            processingLogic.setIsActive(1);
-            processingLogic.setCreatedAt(new Date());
-            processingLogic.setCreatedBy(currentUser);
-            processingLogic.setUpdatedAt(new Date());
-            processingLogic.setUpdatedBy(currentUser);
+            processingLogic.setExecutionLogic(executionLogic);//
+            processingLogic.setExecution(execution);//
+            processingLogic.setLogFilter(logFilter);//
+            processingLogic.setProcessingLogicSymbol(processingLogicSymbol);//
+            processingLogic.setProcessingType(processingType);//
+            processingLogic.setOrderNumber(processingLogicCreateRequestModel.orderNumber);//
+            processingLogic.setIsActive(1);//
+            processingLogic.setCreatedAt(new Date());//
+            processingLogic.setCreatedBy(currentUser);//
+            processingLogic.setUpdatedAt(new Date());//
+            processingLogic.setUpdatedBy(currentUser);//
 
             processingLogicRepository.save(processingLogic);
             ObjectMapper objectMapper = new ObjectMapper();
@@ -146,6 +152,7 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
             return new ServiceResponseModal(true, processingLogicResponseModel, null, "");
 
         } catch (Exception e) {
+            System.out.println("Error saving processing logic: "+ e);
             e.fillInStackTrace();
             return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
         }
