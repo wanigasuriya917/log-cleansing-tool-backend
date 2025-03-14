@@ -71,6 +71,9 @@ public enum ErrorCode {
     //EXECUTION LOGIC 1300X
     EXECUTION_LOGIC_INVALID_ID(13001, "Invalid id"),
 
+    //DUPLICATE REMOVAL 1400X
+    DUPLICATE_REMOVAL_INVALID_INDEX(14001, "Invalid index"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");
