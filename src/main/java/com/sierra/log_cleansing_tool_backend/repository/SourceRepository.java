@@ -5,4 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SourceRepository extends JpaRepository<Source, Integer> {
     Source findByName(String name);
+    Source findByIdAndIsActive(int Id, int isActive);
 }

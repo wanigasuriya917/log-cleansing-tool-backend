@@ -27,10 +27,11 @@ public enum ErrorCode {
     //PROCESSING_LOGIC 700X
     PROCESSING_LOGIC_ID_IS_REQUIRED(7001, "id is required"),
     PROCESSING_LOGIC_INVALID_ID(7002, "invalid id"),
-    PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Execution name is required"),
-    PROCESSING_LOGIC_LOG_FILTER_NAME_IS_REQUIRED(7004, "Log filter name is required"),
-    PROCESSING_LOGIC_EXECUTION_LOGIC_NAME_IS_REQUIRED(7005, "Execution logic name is required"),
-    PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED(7006, "Execution id is required"),
+    PROCESSING_LOGIC_EXECUTION_NAME_IS_REQUIRED(7003, "Processing logic execution name is required"),
+    PROCESSING_LOGIC_LOG_FILTER_NAME_IS_REQUIRED(7004, "Processing logic log filter name is required"),
+    PROCESSING_LOGIC_EXECUTION_LOGIC_NAME_IS_REQUIRED(7005, "Processing logic execution logic name is required"),
+    PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED(7006, "Processing logic execution id is required"),
+    PROCESSING_LOGIC_PROCESSING_TYPE_IS_REQUIRED(7007, "Processing logic processing type is required"),
 
 
     //USER REGISTRATION 800X
@@ -50,6 +51,7 @@ public enum ErrorCode {
     UNIQUE_IDENTIFIER_IS_REQUIRED(10002, "Unique identifier is required"),
     LOG_DELIMITER_IS_REQUIRED(10003, "Log delimiter is required"),
     STRING_DELIMITER_IS_REQUIRED(10004, "String delimiter is required"),
+    SOURCE_ID_IS_REQUIRED(10005, "Source id is required"),
 
     //KEY REPLACE 1100X
     KEY_REPLACE_KEY_NAME_IS_REQUIRED(11001, "Key name is required"),

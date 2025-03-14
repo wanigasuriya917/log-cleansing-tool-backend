@@ -84,9 +84,9 @@ public class LogFilterService<T> implements ILogFilterService {
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-            JLogFilterResponseModel logFilterResponseModel = objectMapper.convertValue(logFilter, JLogFilterResponseModel.class);
+            JLogFilterItemResponseModel logFilterItemResponseModel = objectMapper.convertValue(logFilter, JLogFilterItemResponseModel.class);
 
-            return new ServiceResponseModal(true, logFilterResponseModel, null, "");
+            return new ServiceResponseModal(true, logFilterItemResponseModel, null, "");
 
         } catch (Exception e) {
             e.fillInStackTrace();
@@ -268,6 +268,7 @@ public class LogFilterService<T> implements ILogFilterService {
             }
 
             LogFilter logFilter = logFilterRepository.findByIdAndIsActive(logFilterDeleteRequestModel.id, 1);
+            //System.out.println("LDRM"+logFilterDeleteRequestModel);
             if (logFilter == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_INVALID.getCode()), ErrorCode.LOG_FILTER_INVALID.getMessage());
             }
