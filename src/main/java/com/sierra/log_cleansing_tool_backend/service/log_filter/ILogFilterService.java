@@ -12,6 +12,7 @@ public interface ILogFilterService
     ServiceResponseModal getLogFilters();
 
     ServiceResponseModal getLogFilter(JLogFilterRequestModel logFilterRequestModel);
+    ServiceResponseModal getLogFilterString(JLogFilterRequestModel logFilterRequestModel);
 
     ServiceResponseModal saveLogFilter(JLogFilterCreateRequestModel logFilterCreateRequestModel);
 

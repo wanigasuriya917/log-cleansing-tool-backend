@@ -35,7 +35,6 @@ public class DuplicateRemovalController {
     }
     @GetMapping("/v1/duplicate_removal")
     public ResponseEntity<Map<String, Object>> getDuplicationRemoval(@RequestParam Map<String, Object> parameters) {
-        System.out.println("NIMKI");
         try {
             System.out.println(parameters);
             ObjectMapper objectMapper = new ObjectMapper();

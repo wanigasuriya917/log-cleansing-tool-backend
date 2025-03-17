@@ -48,7 +48,6 @@ public class LogFilterService<T> implements ILogFilterService {
     private IUserService userService;
 
     /**
-     *
      * @return
      */
     public ServiceResponseModal getLogFilters() {
@@ -70,12 +69,10 @@ public class LogFilterService<T> implements ILogFilterService {
     }
 
     /**
-     *
      * @param logFilterRequestModel
      * @return
      */
     public ServiceResponseModal getLogFilter(JLogFilterRequestModel logFilterRequestModel) {
-
         try {
             LogFilter logFilter = logFilterRepository.findByIdAndIsActive(logFilterRequestModel.id, 1);
             if (logFilter == null) {
@@ -87,7 +84,28 @@ public class LogFilterService<T> implements ILogFilterService {
             JLogFilterItemResponseModel logFilterItemResponseModel = objectMapper.convertValue(logFilter, JLogFilterItemResponseModel.class);
 
             return new ServiceResponseModal(true, logFilterItemResponseModel, null, "");
+        } catch (Exception e) {
+            e.fillInStackTrace();
+            return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
+        }
+    }
 
+    /**
+     * @param logFilterRequestModel
+     * @return
+     */
+    public ServiceResponseModal getLogFilterString(JLogFilterRequestModel logFilterRequestModel) {
+        try {
+            LogFilter logFilter = logFilterRepository.findByLogStringAndIsActive(logFilterRequestModel.logString, 1);
+            if (logFilter == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getCode()), ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getMessage());
+            }
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+            JLogFilterItemResponseModel logFilterItemResponseModel = objectMapper.convertValue(logFilter, JLogFilterItemResponseModel.class);
+
+            return new ServiceResponseModal(true, logFilterItemResponseModel, null, "");
         } catch (Exception e) {
             e.fillInStackTrace();
             return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
@@ -97,6 +115,7 @@ public class LogFilterService<T> implements ILogFilterService {
     /**
      * Save the log filter
      * parameters are validated according to the filterTypeCode
+     *
      * @param logFilterCreateRequestModel
      * @return
      */
@@ -179,6 +198,7 @@ public class LogFilterService<T> implements ILogFilterService {
     /**
      * Update the log filter
      * parameters are validated according to the filterTypeCode
+     *
      * @param logFilterUpdateRequestModel
      * @return
      */
