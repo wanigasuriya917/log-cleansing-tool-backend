@@ -74,6 +74,9 @@ public enum ErrorCode {
     //DUPLICATE REMOVAL 1400X
     DUPLICATE_REMOVAL_INVALID_INDEX(14001, "Invalid index"),
 
+    //PROCESSING TYPE 1500X
+    PROCESSING_TYPE_CODE_REQUIRED(15001, "Processing type code is required"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");
