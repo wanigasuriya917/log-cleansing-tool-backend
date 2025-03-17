@@ -7,9 +7,12 @@ import javax.validation.constraints.NotNull;
 
 @Valid
 public class JLogFilterRequestModel {
-
     @NotNull
     @JsonProperty("id")
     public int id;
+
+    @NotNull
+    @JsonProperty("logString")
+    public String logString;
 
 }

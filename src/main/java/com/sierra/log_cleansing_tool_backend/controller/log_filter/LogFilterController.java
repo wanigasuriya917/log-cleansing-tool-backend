@@ -50,6 +50,22 @@ public class LogFilterController {
         }
     }
 
+    @GetMapping("/v1/log_filter_string")
+    public ResponseEntity<Map<String, Object>> getLogFilterString(@RequestParam Map<String, Object> parameters) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            JLogFilterRequestModel logFilterRequestModel = objectMapper.convertValue(parameters, JLogFilterRequestModel.class);
+            if (logFilterRequestModel.logString == null) {
+                return JsonUtil.generateResponseEntity(false, ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED, ErrorCode.LOG_FILTER_LOG_STRING_IS_REQUIRED.getMessage());
+            }
+            ServiceResponseModal response = logFilterService.getLogFilterString(logFilterRequestModel);
+            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+        } catch (Exception ex) {
+            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
+
     @PostMapping("/v1/log_filter")
     public ResponseEntity<Map<String, Object>> saveLogFilter(@RequestBody Map<String, Object> payload) {
         try {
