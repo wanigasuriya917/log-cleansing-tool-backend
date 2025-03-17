@@ -59,6 +59,7 @@ public class DestinationController {
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             JDestinationCreateRequestModel destinationCreateRequestModel = objectMapper.convertValue(payload, JDestinationCreateRequestModel.class);
+            //System.out.println(payload);
             ServiceResponseModal response = destinationService.saveDestination(destinationCreateRequestModel);
             return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
         } catch (Exception ex) {

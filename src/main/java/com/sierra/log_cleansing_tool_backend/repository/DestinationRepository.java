@@ -23,7 +23,7 @@ public interface DestinationRepository extends JpaRepository<Destination, Intege
     //List<Destination> getExecutionLogicsForSource(int sourceId, int isActive);
 
     // Get only execution logic for a source
-    @Query("SELECT DISTINCT d.executionLogic FROM Destination d " +
+    @Query("SELECT DISTINCT d.execution FROM Destination d " +
             "WHERE d.source.id = :sourceId AND d.isActive = :isActive")
     List<ExecutionLogic> getExecutionLogicsForSource(
             @Param("sourceId") Integer sourceId,
