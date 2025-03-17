@@ -77,6 +77,9 @@ public enum ErrorCode {
     //PROCESSING TYPE 1500X
     PROCESSING_TYPE_CODE_REQUIRED(15001, "Processing type code is required"),
 
+    //EXECUTION 1600X
+    EXECUTION_NAME_REQUIRED(16001, "Execution name is required"),
+
 
     // NO ERRORs
     NO_ERROR(200, "Success");
