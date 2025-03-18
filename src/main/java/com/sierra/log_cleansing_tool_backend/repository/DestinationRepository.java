@@ -2,12 +2,9 @@ package com.sierra.log_cleansing_tool_backend.repository;
 
 import com.sierra.log_cleansing_tool_backend.models.db_models.Destination;
 import com.sierra.log_cleansing_tool_backend.models.db_models.Execution;
-import com.sierra.log_cleansing_tool_backend.models.db_models.ExecutionLogic;
-import com.sierra.log_cleansing_tool_backend.models.db_models.LogFilter;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Sort;
 
 import java.util.List;

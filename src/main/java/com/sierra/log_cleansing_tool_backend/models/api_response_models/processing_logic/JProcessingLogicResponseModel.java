@@ -2,9 +2,7 @@ package com.sierra.log_cleansing_tool_backend.models.api_response_models.process
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sierra.log_cleansing_tool_backend.models.api_response_models.duplicate_removal.JDuplicateRemovalResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution.JExecutionResponseModel;
-import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.log_filter.JLogFilterResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.processing_logic_symbol.JProcessingLogicSymbolResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.processing_type.JProcessingTypeResponseModel;
@@ -15,9 +13,6 @@ public class JProcessingLogicResponseModel {
 
     @JsonProperty("id")
     public long id;
-
-//    @JsonProperty("executionLogic")
-//    public JExecutionLogicResponseModel executionLogic;
 
     @JsonProperty("execution")
     public JExecutionResponseModel execution;

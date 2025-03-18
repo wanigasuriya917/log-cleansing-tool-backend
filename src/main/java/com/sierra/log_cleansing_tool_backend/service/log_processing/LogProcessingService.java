@@ -1,6 +1,5 @@
 package com.sierra.log_cleansing_tool_backend.service.log_processing;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -45,8 +44,6 @@ public class LogProcessingService<T> implements ILogProcessingService {
 
     @Autowired
     ISourceService sourceService;
-    @Autowired
-    private DestinationRepository destinationRepository;
     @Autowired
     private DestinationService destinationService;
     @Autowired
