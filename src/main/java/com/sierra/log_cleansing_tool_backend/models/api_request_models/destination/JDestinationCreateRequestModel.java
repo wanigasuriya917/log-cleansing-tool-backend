@@ -9,8 +9,8 @@ import javax.validation.constraints.NotNull;
 public class JDestinationCreateRequestModel {
 
     @NotNull
-    @JsonProperty("executionLogicName")
-    public String executionLogicName;
+    @JsonProperty("executionName")
+    public String executionName;
 
     @NotNull
     @JsonProperty("sourceName")

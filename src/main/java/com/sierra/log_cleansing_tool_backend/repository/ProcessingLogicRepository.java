@@ -24,6 +24,6 @@ public interface ProcessingLogicRepository extends JpaRepository<ProcessingLogic
 
     List<ProcessingLogic> findByExecutionIdAndIsActive(int id, int isActive, Sort sort);
 
-    List<ProcessingLogic> findByExecutionLogicIdAndIsActive(int id, int isActive, Sort sort);
+    //List<ProcessingLogic> findByExecutionLogicIdAndIsActive(int id, int isActive, Sort sort);
 
 }

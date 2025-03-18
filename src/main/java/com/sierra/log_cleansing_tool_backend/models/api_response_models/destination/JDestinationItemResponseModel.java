@@ -3,6 +3,7 @@ package com.sierra.log_cleansing_tool_backend.models.api_response_models.destina
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.duplicate_removal.JDuplicateRemovalResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution.JExecutionResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution_logic.JExecutionLogicResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.source.JSourceResponseModel;
@@ -18,8 +19,8 @@ public class JDestinationItemResponseModel {
     @JsonProperty("name")
     public String name;
 
-    @JsonProperty("executionLogic")
-    public JExecutionLogicItemResponseModel executionLogic;
+    @JsonProperty("execution")
+    public JExecutionResponseModel execution;
 
     @JsonProperty("source")
     public JSourceResponseModel source;

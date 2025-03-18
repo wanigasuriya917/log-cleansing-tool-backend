@@ -23,8 +23,8 @@ public class Destination {
 
     @NonNull
     @ManyToOne
-    @JoinColumn(name = "execution_logic")
-    private ExecutionLogic executionLogic;
+    @JoinColumn(name = "execution")
+    private Execution execution;
 
     @NonNull
     @ManyToOne
