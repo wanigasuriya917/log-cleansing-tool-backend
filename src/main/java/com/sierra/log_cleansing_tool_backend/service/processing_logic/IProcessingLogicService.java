@@ -6,13 +6,16 @@ import com.sierra.log_cleansing_tool_backend.models.api_request_models.processin
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_logic.JProcessingLogicRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 
+import java.util.List;
+
 public interface IProcessingLogicService {
 
     ServiceResponseModal getProcessingLogics();
 
     ServiceResponseModal getProcessingLogic(JProcessingLogicRequestModel processingLogicRequestModel);
 
-    ServiceResponseModal saveProcessingLogic(JProcessingLogicCreateRequestModel processingLogicCreateRequestModel);
+//    ServiceResponseModal saveProcessingLogic(JProcessingLogicCreateRequestModel processingLogicCreateRequestModel);
+    ServiceResponseModal saveProcessingLogic(List<JProcessingLogicCreateRequestModel> processingLogicCreateRequestModels);
 
     ServiceResponseModal getProcessingLogicByExecutionId(JProcessingLogicExecutionRequestModel processingLogicExecutionRequestModel);
 

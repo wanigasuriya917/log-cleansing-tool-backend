@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -61,16 +63,36 @@ public class ProcessingLogicController {
         }
     }
 
+//    @PostMapping("/v1/processing_logic")
+//    public ResponseEntity<Map<String, Object>> saveProcessingLogic(@RequestBody Map<String, Object> payload) {
+//        try {
+//            ObjectMapper objectMapper = new ObjectMapper();
+//            objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+//            JProcessingLogicCreateRequestModel processingLogicCreateRequestModel = objectMapper.convertValue(payload, JProcessingLogicCreateRequestModel.class);
+//            ServiceResponseModal response = processingLogicService.saveProcessingLogic(processingLogicCreateRequestModel);
+//            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+//        } catch (Exception ex) {
+//            return JsonUtil.generateResponseEntity(false,  String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+//        }
+//    }
+
     @PostMapping("/v1/processing_logic")
-    public ResponseEntity<Map<String, Object>> saveProcessingLogic(@RequestBody Map<String, Object> payload) {
+    public ResponseEntity<Map<String, Object>> saveProcessingLogic(@RequestBody List<Map<String, Object>> payload) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-            JProcessingLogicCreateRequestModel processingLogicCreateRequestModel = objectMapper.convertValue(payload, JProcessingLogicCreateRequestModel.class);
-            ServiceResponseModal response = processingLogicService.saveProcessingLogic(processingLogicCreateRequestModel);
+
+            List<JProcessingLogicCreateRequestModel> processingLogicCreateRequestModels = new ArrayList<>();
+
+            for (Map<String, Object> item : payload) {
+                JProcessingLogicCreateRequestModel model = objectMapper.convertValue(item, JProcessingLogicCreateRequestModel.class);
+                processingLogicCreateRequestModels.add(model);
+            }
+
+            ServiceResponseModal response = processingLogicService.saveProcessingLogic(processingLogicCreateRequestModels);
             return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
         } catch (Exception ex) {
-            return JsonUtil.generateResponseEntity(false,  String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
         }
     }
 
