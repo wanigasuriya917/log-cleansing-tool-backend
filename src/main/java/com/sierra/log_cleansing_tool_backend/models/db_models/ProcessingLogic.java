@@ -22,11 +22,6 @@ public class ProcessingLogic {
     @Column(name = "id", nullable = false)
     private int id;
 
-//    @NonNull
-//    @ManyToOne
-//    @JoinColumn(name = "execution_logic")
-//    private ExecutionLogic executionLogic;
-
     @Nullable
     @ManyToOne
     @JoinColumn(name = "execution")
