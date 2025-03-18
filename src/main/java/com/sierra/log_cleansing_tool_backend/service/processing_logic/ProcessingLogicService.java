@@ -108,7 +108,7 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_FOUND.getCode()), ErrorCode.USER_NOT_FOUND.getMessage());
             }
 
-            Execution execution = executionRepository.findByNameAndIsActive(processingLogicCreateRequestModel.executionName, 1);
+            Execution execution = executionRepository.findByIdAndIsActive(processingLogicCreateRequestModel.executionId, 1);
             if (execution == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getMessage());
             }
