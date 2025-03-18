@@ -13,6 +13,6 @@ public interface IDestinationService {
 
     ServiceResponseModal saveDestination(JDestinationCreateRequestModel destinationCreateRequestModel);
 
-    ServiceResponseModal getExecutionLogicsForSource(int sourceId, int isActive);
+    ServiceResponseModal getExecutionsForSource(int sourceId, int isActive);
 
 }

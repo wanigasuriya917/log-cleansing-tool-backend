@@ -125,16 +125,16 @@ public class LogProcessingService<T> implements ILogProcessingService {
                 int sourceId = firstSource.has("id") ? firstSource.get("id").asInt() : 0;
 
                 if (sourceId > 0) {
-                    ServiceResponseModal executionLogic = destinationService.getExecutionLogicsForSource(sourceId, 1);
-                    JsonNode executionLogicRoot = objectMapper.valueToTree(executionLogic.getContent());
-                    JsonNode executionLogicDataArray = executionLogicRoot.get("data");
+                    ServiceResponseModal execution = destinationService.getExecutionsForSource(sourceId, 1);
+                    JsonNode executionLogicRoot = objectMapper.valueToTree(execution.getContent());
+                    JsonNode executionDataArray = executionLogicRoot.get("data");
 
-                    if (executionLogicDataArray != null && executionLogicDataArray.isArray() && executionLogicDataArray.size() > 0) {
-                        JsonNode firstExecutionLogic = executionLogicDataArray.get(0);
-                        int executionLogicId = firstExecutionLogic.has("id") ? firstExecutionLogic.get("id").asInt() : 0;
+                    if (executionDataArray != null && executionDataArray.isArray() && executionDataArray.size() > 0) {
+                        JsonNode firstExecution = executionDataArray.get(0);
+                        int executionId = firstExecution.has("id") ? firstExecution.get("id").asInt() : 0;
 
-                        if (executionLogicId > 0) {
-                            ServiceResponseModal processingLogics = processingLogicService.getProcessingLogicsByExecutionLogicId(executionLogicId);
+                        if (executionId > 0) {
+                            ServiceResponseModal processingLogics = processingLogicService.getProcessingLogicsByExecutionId(executionId);
                             JsonNode processingLogicsRoot = objectMapper.valueToTree(processingLogics.getContent());
                             JsonNode processingLogicsArray = processingLogicsRoot.get("data");
 

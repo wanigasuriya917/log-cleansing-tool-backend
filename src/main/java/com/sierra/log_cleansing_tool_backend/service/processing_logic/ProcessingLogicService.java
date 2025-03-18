@@ -113,11 +113,6 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_FOUND.getCode()), ErrorCode.USER_NOT_FOUND.getMessage());
             }
 
-            ExecutionLogic executionLogic = executionLogicRepository.findByNameAndIsActive(processingLogicCreateRequestModel.executionLogicName, 1);
-            if (executionLogic == null) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_LOGIC_NAME_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_LOGIC_NAME_IS_REQUIRED.getMessage());
-            }
-
             Execution execution = executionRepository.findByNameAndIsActive(processingLogicCreateRequestModel.executionName, 1);
             if (execution == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getMessage());
@@ -131,7 +126,6 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
             }
 
             ProcessingLogic processingLogic = new ProcessingLogic();
-            processingLogic.setExecutionLogic(executionLogic);//
             processingLogic.setExecution(execution);//
             processingLogic.setLogFilter(logFilter);//
             processingLogic.setProcessingLogicSymbol(processingLogicSymbol);//
@@ -191,11 +185,11 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
         }
     }
 
-    public ServiceResponseModal getProcessingLogicsByExecutionLogicId(int executionLogicId) {
+    public ServiceResponseModal getProcessingLogicsByExecutionId(int executionId) {
         try {
             // Fetch ExecutionLogic by ID
-            ExecutionLogic executionLogic = executionLogicRepository.findByIdAndIsActive(executionLogicId, 1);
-            if (executionLogic == null) {
+            Execution execution = executionRepository.findById(executionId);
+            if (execution == null) {
                 return new ServiceResponseModal<>(false, null,
                         String.valueOf(ErrorCode.EXECUTION_LOGIC_INVALID_ID.getCode()),
                         ErrorCode.EXECUTION_LOGIC_INVALID_ID.getMessage());
@@ -204,7 +198,7 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
             // Fetch ProcessingLogics linked to ExecutionLogicId
             Sort sort = Sort.by(Sort.Direction.ASC, "orderNumber");
             List<ProcessingLogic> processingLogics =
-                    processingLogicRepository.findByExecutionLogicIdAndIsActive(executionLogic.getId(), 1, sort);
+                    processingLogicRepository.findByExecutionIdAndIsActive(execution.getId(), 1, sort);
 
             if (processingLogics == null || processingLogics.isEmpty()) {
                 return new ServiceResponseModal<>(false, null,
