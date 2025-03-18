@@ -9,6 +9,6 @@ public class JExecutionResponseModel {
     @JsonProperty("name")
     public String name;
 
-    @JsonProperty("is_active")
-    public long is_active;
+//    @JsonProperty("is_active")
+//    public long is_active;
 }
