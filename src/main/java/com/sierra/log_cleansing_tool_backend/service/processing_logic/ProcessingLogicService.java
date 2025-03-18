@@ -113,8 +113,16 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getMessage());
             }
 
-            LogFilter logFilter = logFilterRepository.findByIdAndIsActive(processingLogicCreateRequestModel.logFilterId, 1);
-            ProcessingLogicSymbol processingLogicSymbol = processingLogicSymbolRepository.findByCode(processingLogicCreateRequestModel.processingLogicSymbolCode);
+            LogFilter logFilter = null;
+            if (logFilter != null) {
+                logFilter = logFilterRepository.findByIdAndIsActive(processingLogicCreateRequestModel.logFilterId, 1);
+            }
+
+            ProcessingLogicSymbol processingLogicSymbol = null;
+            if (processingLogicSymbol != null) {
+                processingLogicSymbol = processingLogicSymbolRepository.findByCode(processingLogicCreateRequestModel.processingLogicSymbolCode);
+            }
+
             ProcessingType processingType = processingTypeRepository.findByCode(processingLogicCreateRequestModel.processingTypeCode);
             if (processingType == null) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_PROCESSING_TYPE_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_PROCESSING_TYPE_IS_REQUIRED.getMessage());
@@ -131,7 +139,6 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
             processingLogic.setCreatedBy(currentUser);//
             processingLogic.setUpdatedAt(new Date());//
             processingLogic.setUpdatedBy(currentUser);//
-
             processingLogicRepository.save(processingLogic);
             ObjectMapper objectMapper = new ObjectMapper();
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
