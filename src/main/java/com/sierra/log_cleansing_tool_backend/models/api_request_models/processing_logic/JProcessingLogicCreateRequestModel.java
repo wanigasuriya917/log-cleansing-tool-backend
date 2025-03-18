@@ -13,8 +13,8 @@ public class JProcessingLogicCreateRequestModel {
     public String executionLogicName;
 
     @NotNull
-    @JsonProperty("executionName")
-    public String executionName;
+    @JsonProperty("executionId")
+    public Integer executionId;
 
     @NotNull
     @JsonProperty("logFilterId")
