@@ -113,7 +113,7 @@ public class ProcessingLogicService<T> implements IProcessingLogicService {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getCode()), ErrorCode.PROCESSING_LOGIC_EXECUTION_ID_IS_REQUIRED.getMessage());
             }
 
-            LogFilter logFilter = logFilterRepository.findByLogStringAndIsActive(processingLogicCreateRequestModel.logFilterLogString, 1);
+            LogFilter logFilter = logFilterRepository.findByIdAndIsActive(processingLogicCreateRequestModel.logFilterId, 1);
             ProcessingLogicSymbol processingLogicSymbol = processingLogicSymbolRepository.findByCode(processingLogicCreateRequestModel.processingLogicSymbolCode);
             ProcessingType processingType = processingTypeRepository.findByCode(processingLogicCreateRequestModel.processingTypeCode);
             if (processingType == null) {

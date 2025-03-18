@@ -17,8 +17,8 @@ public class JProcessingLogicCreateRequestModel {
     public String executionName;
 
     @NotNull
-    @JsonProperty("logFilterLogString")
-    public String logFilterLogString;
+    @JsonProperty("logFilterId")
+    public Integer logFilterId;
 
     @NotNull
     @JsonProperty("processingLogicSymbolCode")
