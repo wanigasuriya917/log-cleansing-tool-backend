@@ -16,8 +16,8 @@ public class JProcessingLogicItemResponseModel {
     @JsonProperty("id")
     public long id;
 
-    @JsonProperty("executionLogic")
-    public JExecutionLogicResponseModel executionLogic;
+//    @JsonProperty("executionLogic")
+//    public JExecutionLogicResponseModel executionLogic;
 
     @JsonProperty("execution")
     public JExecutionResponseModel execution;
