@@ -25,6 +25,7 @@ import org.springframework.core.env.Environment;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -49,7 +50,6 @@ public class DestinationService<T> implements IDestinationService {
 
 
     /**
-     *
      * @return
      */
     public ServiceResponseModal getDestinations() {
@@ -100,7 +100,6 @@ public class DestinationService<T> implements IDestinationService {
     }
 
     /**
-     *
      * @param destinationRequestModel
      * @return
      */
@@ -115,7 +114,7 @@ public class DestinationService<T> implements IDestinationService {
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
             JDestinationItemResponseModel destinationItemResponseModel = objectMapper.convertValue(destination, JDestinationItemResponseModel.class);
-System.out.println(destination);
+            System.out.println(destination);
             return new ServiceResponseModal(true, destinationItemResponseModel, null, "");
 
         } catch (Exception e) {
@@ -127,12 +126,18 @@ System.out.println(destination);
     /**
      * Save the destination
      * parameters are validated
+     *
      * @param destinationCreateRequestModel
      * @return
      */
     public ServiceResponseModal saveDestination(JDestinationCreateRequestModel destinationCreateRequestModel) {
 
         try {
+            System.out.println("DestinationName"+destinationCreateRequestModel.name);
+            System.out.println("DestinationExecutionId"+destinationCreateRequestModel.executionId);
+            System.out.println("DestinationSourceId"+destinationCreateRequestModel.sourceId);
+            System.out.println("DestinationUniqueFileName"+destinationCreateRequestModel.uniqueFileName);
+            System.out.println("DestinationDRI"+destinationCreateRequestModel.duplicateRemovalIndex);
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             if (authentication == null || !authentication.isAuthenticated()) {
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.USER_NOT_AUTHENTICATED.getCode()), ErrorCode.USER_NOT_AUTHENTICATED.getMessage());
@@ -153,15 +158,15 @@ System.out.println(destination);
                 return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_UNIQUE_FILE_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_UNIQUE_FILE_NAME_REQUIRED.getMessage());
             }
 
-            if (destinationCreateRequestModel.executionName == null) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_EXECUTION_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_EXECUTION_NAME_REQUIRED.getMessage());
+            if (destinationCreateRequestModel.executionId == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_EXECUTION_ID_REQUIRED.getCode()), ErrorCode.DESTINATION_EXECUTION_ID_REQUIRED.getMessage());
             }
-            Execution execution = executionRepository.findByNameAndIsActive(destinationCreateRequestModel.executionName, 1);
+            Execution execution = executionRepository.findByIdAndIsActive(destinationCreateRequestModel.executionId, 1);
 
-            if (destinationCreateRequestModel.sourceName == null) {
-                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getMessage());
+            if (destinationCreateRequestModel.sourceId == null) {
+                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_SOURCE_ID_REQUIRED.getCode()), ErrorCode.DESTINATION_SOURCE_ID_REQUIRED.getMessage());
             }
-            Source source = sourceRepository.findByName(destinationCreateRequestModel.sourceName);
+            Source source = sourceRepository.findByIdAndIsActive(destinationCreateRequestModel.sourceId, 1);
 
 //            if (destinationCreateRequestModel.duplicateRemovalIndex == null) {
 //                return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getCode()), ErrorCode.DESTINATION_SOURCE_NAME_REQUIRED.getMessage());
@@ -178,7 +183,7 @@ System.out.println(destination);
             destination.setUniqueFileName(destinationCreateRequestModel.uniqueFileName);
             destination.setExecution(execution);
             destination.setSource(source);
-            if (duplicateRemoval != null) {
+            if(duplicateRemoval != null) {
                 destination.setDuplicateRemoval(duplicateRemoval);
             }
             destination.setIsActive(1);
@@ -191,7 +196,7 @@ System.out.println(destination);
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
             JDestinationResponseModel destinationResponseModel = objectMapper.convertValue(destination, JDestinationResponseModel.class);
-
+            System.out.println("Destination"+destination);
             return new ServiceResponseModal(true, destinationResponseModel, null, "");
 
         } catch (Exception e) {
