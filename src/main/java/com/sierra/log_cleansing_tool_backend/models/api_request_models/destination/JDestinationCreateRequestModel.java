@@ -1,6 +1,7 @@
 package com.sierra.log_cleansing_tool_backend.models.api_request_models.destination;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.annotation.Nullable;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
@@ -9,14 +10,14 @@ import javax.validation.constraints.NotNull;
 public class JDestinationCreateRequestModel {
 
     @NotNull
-    @JsonProperty("executionName")
-    public String executionName;
+    @JsonProperty("executionId")
+    public Integer executionId;
 
     @NotNull
-    @JsonProperty("sourceName")
-    public String sourceName;
+    @JsonProperty("sourceId")
+    public Integer sourceId;
 
-    @NotNull
+    @Nullable
     @JsonProperty("duplicateRemovalIndex")
     public String duplicateRemovalIndex;
 
