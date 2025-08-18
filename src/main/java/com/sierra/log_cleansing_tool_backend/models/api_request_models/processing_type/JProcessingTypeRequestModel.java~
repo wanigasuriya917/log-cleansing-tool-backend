@@ -1,0 +1,2 @@
+package com.sierra.log_cleansing_tool_backend.models.api_request_models.processing_type;public class JProcessingTypeRequestModel {
+}
