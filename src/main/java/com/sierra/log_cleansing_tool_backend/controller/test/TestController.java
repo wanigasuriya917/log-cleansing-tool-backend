@@ -1,10 +1,12 @@
 package com.sierra.log_cleansing_tool_backend.controller.test;
 
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.test.JTestQueryRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.service.destination.LogService;
 import com.sierra.log_cleansing_tool_backend.service.log_processing.ILogProcessingService;
 import com.sierra.log_cleansing_tool_backend.service.log_processing.LogProcessingUpperService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
+import com.sierra.log_cleansing_tool_backend.utility.QueryStringParser;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
@@ -61,6 +63,42 @@ public class TestController {
     ILogProcessingService logProcessingService;
     @Autowired
     private LogProcessingUpperService logProcessingUpperService;
+
+    /**
+     * Initialize Elasticsearch client
+     */
+    private void initializeElasticsearchClient() throws Exception {
+        // Define credentials
+        String username = "elastic";
+        String password = "SDrvZKv4JMAOSBCYKhHf";
+
+        // Create credentials provider
+        BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+        credentialsProvider.setCredentials(
+                AuthScope.ANY,
+                new UsernamePasswordCredentials(username, password)
+        );
+
+        // Create SSL context with custom trust strategy
+        SSLContext sslContext = SSLContexts.custom()
+                .loadTrustMaterial((chain, authType) -> true) // Accept all certificates (for testing only)
+                .build();
+
+        // Create HTTP client with SSL context
+        CloseableHttpClient httpClient = HttpClients.custom()
+                .setSSLContext(sslContext)
+                .setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE) // Skip hostname verification (for testing only)
+                .build();
+
+        // Build RestHighLevelClient
+        RestClientBuilder builder = RestClient.builder(new HttpHost("log-cleansing-elasticsearch.sierra-test.com", 443, "https"));
+        builder.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider));
+
+        builder.setRequestConfigCallback(requestConfigBuilder ->
+                requestConfigBuilder.setConnectTimeout(5000).setSocketTimeout(60000));
+
+        client = new RestHighLevelClient(builder);
+    }
 
     @GetMapping("/v1/test1")
     public ResponseEntity<Map<String, Object>> test1() {
@@ -203,7 +241,68 @@ public class TestController {
             SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
 
             // Process only the aggregations
-            processAggregations(searchResponse);
+            processAggregations(searchResponse, "unique_file_name1");
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                client.close(); // Always close the client when done
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * Search documents using a dynamic query string
+     */
+    private static void searchDocumentsWithQueryString(String index, String queryString, String startTime, String endTime) throws IOException {
+        try {
+            // Define the search request for your index
+            SearchRequest searchRequest = new SearchRequest(index);
+            SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+
+            // Set size to 0 to exclude main hits
+            searchSourceBuilder.size(0);
+
+            // Parse the query string to create dynamic wildcard queries
+            BoolQueryBuilder dynamicQuery = QueryStringParser.parseQueryString(queryString);
+
+            // Define the range query for the `@timestamp` field
+            RangeQueryBuilder timestampRange = QueryBuilders.rangeQuery("@timestamp")
+                    .from(startTime)
+                    .to(endTime);
+
+            // Combine the dynamic query with the timestamp range query
+            BoolQueryBuilder finalQuery = QueryBuilders.boolQuery()
+                    .must(dynamicQuery)
+                    .must(timestampRange);
+
+            // Set the combined query
+            searchSourceBuilder.query(finalQuery);
+
+            System.out.println("Dynamic Query: " + finalQuery);
+
+            // Add a terms aggregation to group by "normalized_message" and count duplicates
+            searchSourceBuilder.aggregation(AggregationBuilders.terms("message_terms")
+                    .field("normalized_message")
+                    .minDocCount(1) // Minimum count of documents for a term to be included
+                    .subAggregation(
+                            AggregationBuilders.topHits("top_docs")
+                                    .size(1) // Number of hits to retrieve per bucket
+                                    .fetchSource(new String[]{"message"}, null)
+                    )
+            );
+
+            // Set the search source (query) for the request
+            searchRequest.source(searchSourceBuilder);
+
+            // Execute the search request
+            SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+
+            // Process only the aggregations
+            processAggregations(searchResponse, "unique_file_name1");
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -262,7 +361,7 @@ public class TestController {
 
             // Process the initial batch of search results and aggregations
             processHits(searchResponse);
-            processAggregations(searchResponse);
+            processAggregations(searchResponse, "unique_file_name1");
 
             // Continue scrolling to fetch additional batches, if available
             while (true) {
@@ -275,7 +374,7 @@ public class TestController {
 
                 // Process the results of the scroll batch
                 processHits(searchResponse);
-                processAggregations(searchResponse);
+                processAggregations(searchResponse, "unique_file_name1");
 
                 // Retrieve the new scroll ID
                 scrollId = searchResponse.getScrollId();
@@ -324,7 +423,7 @@ public class TestController {
         }
     }
 
-    private static void processAggregations(SearchResponse searchResponse) {
+    private static void processAggregations(SearchResponse searchResponse, String fileName) {
 
         System.out.println("------Process Aggregations------");
         // Process the aggregations for duplicate "message" values
@@ -332,6 +431,9 @@ public class TestController {
         if (aggregations != null) {
             Terms messageTerms = aggregations.get("message_terms");
             if (messageTerms != null) {
+                // Create file path for writing modified messages
+                String filePath = "logs/" + fileName + ".txt";
+                
                 for (Terms.Bucket bucket : messageTerms.getBuckets()) {
                     String key = bucket.getKeyAsString();
                     long count = bucket.getDocCount();
@@ -347,6 +449,9 @@ public class TestController {
                         // Alter the message field dynamically
                         String modifiedMessage = alterMessage(message);
                         System.out.println("Modified Message: " + modifiedMessage);
+                        
+                        // Write modified message to file
+                        writeToFile(filePath, modifiedMessage);
                     }
                 }
             } else {
@@ -361,7 +466,22 @@ public class TestController {
     private static String alterMessage(String message) {
         // Replace "logid" with "appleid" dynamically
 //        return message.replace("logid", "appleid");
-        return message.replace(" type=", " apple=");
+        return message.replace("", "");
+    }
+
+    // Method to write modified messages to a file
+    private static void writeToFile(String filePath, String content) {
+        try {
+            java.nio.file.Files.write(
+                java.nio.file.Paths.get(filePath), 
+                (content + System.lineSeparator()).getBytes(), 
+                java.nio.file.StandardOpenOption.CREATE, 
+                java.nio.file.StandardOpenOption.APPEND
+            );
+        } catch (IOException e) {
+            System.err.println("Error writing to file: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     //    @GetMapping("/v1/log_processing_aggregations_upper")
@@ -379,16 +499,20 @@ public class TestController {
 //        }
 //    }
     @PostMapping("/v1/log_processing_aggregations_upper")
-    public ResponseEntity<Map<String, Object>> processLogProcessings(@RequestBody Map<String, Object> payload) {
+    public ResponseEntity<Map<String, Object>> processLogProcessings(@RequestBody JTestQueryRequestModel request) {
         try {
-            // Date range for the search
-            var elasticSearchIndex = (String) payload.get("elasticSearchIndex");
-            String startTime = (String) payload.get("startTime");
-            String endTime = (String) payload.get("endTime");
-
-            //String uniqueFileName = "unique_file_name1";
-            ServiceResponseModal response = logProcessingUpperService.processLogProcessings(elasticSearchIndex, startTime, endTime);
-            return JsonUtil.generateResponseEntity(response.status, response.errorCode, response.message, response.content);
+            // Initialize the client
+            initializeElasticsearchClient();
+            
+            // Use the new searchDocumentsWithQueryString method
+            searchDocumentsWithQueryString(
+                request.getElasticSearchIndex(), 
+                request.getQueryString(), 
+                request.getStartTime(), 
+                request.getEndTime()
+            );
+            
+            return JsonUtil.generateResponseEntity(true, "200", "Query executed successfully!", null);
         } catch (Exception ex) {
             return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
         }
