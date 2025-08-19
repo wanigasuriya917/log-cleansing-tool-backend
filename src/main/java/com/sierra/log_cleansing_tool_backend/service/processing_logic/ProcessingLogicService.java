@@ -220,7 +220,75 @@ public ServiceResponseModal saveProcessingLogic(List<JProcessingLogicCreateReque
         e.printStackTrace(); // Better than fillInStackTrace for logging
         return new ServiceResponseModal<>(false, null, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION.getCode()), ErrorCode.UNIDENTIFIED_EXCEPTION.getMessage());
     }
-}
+    }
+
+    /**
+     * Build query string from processing logics
+     * @param processingLogics List of processing logics
+     * @return Query string representation
+     */
+    public String buildQueryStringFromProcessingLogics(List<ProcessingLogic> processingLogics) {
+        if (processingLogics == null || processingLogics.isEmpty()) {
+            return "";
+        }
+
+        StringBuilder queryString = new StringBuilder();
+        
+        for (int i = 0; i < processingLogics.size(); i++) {
+            ProcessingLogic logic = processingLogics.get(i);
+            
+            // Add opening bracket if it's a start bracket symbol
+            if (logic.getProcessingLogicSymbol() != null && 
+                "START_BRACKET".equals(logic.getProcessingLogicSymbol().getCode())) {
+                queryString.append("(");
+            }
+            
+            // Add log filter condition
+            if (logic.getLogFilter() != null) {
+                String condition = buildConditionFromLogFilter(logic.getLogFilter());
+                queryString.append(condition);
+            }
+            
+            // Add closing bracket if it's an end bracket symbol
+            if (logic.getProcessingLogicSymbol() != null && 
+                "END_BRACKET".equals(logic.getProcessingLogicSymbol().getCode())) {
+                queryString.append(")");
+            }
+            
+            // Add logical operator (AND/OR) if not the last item
+            if (i < processingLogics.size() - 1) {
+                ProcessingLogic nextLogic = processingLogics.get(i + 1);
+                if (nextLogic.getProcessingLogicSymbol() != null) {
+                    String symbolCode = nextLogic.getProcessingLogicSymbol().getCode();
+                    if ("AND".equals(symbolCode)) {
+                        queryString.append(" AND ");
+                    } else if ("OR".equals(symbolCode)) {
+                        queryString.append(" OR ");
+                    }
+                }
+            }
+        }
+        
+        return queryString.toString();
+    }
+
+    /**
+     * Build condition string from LogFilter
+     * @param logFilter The log filter object
+     * @return Condition string
+     */
+    private String buildConditionFromLogFilter(LogFilter logFilter) {
+        if (logFilter == null) {
+            return "";
+        }
+
+        // Only return the log string
+        if (logFilter.getLogString() != null && !logFilter.getLogString().trim().isEmpty()) {
+            return logFilter.getLogString();
+        }
+        
+        return "";
+    }
 
     public ServiceResponseModal getProcessingLogicByExecutionId(JProcessingLogicExecutionRequestModel processingLogicExecutionRequestModel) {
 

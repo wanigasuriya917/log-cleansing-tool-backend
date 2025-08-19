@@ -1,10 +1,13 @@
 package com.sierra.log_cleansing_tool_backend.controller.test;
 
 import com.sierra.log_cleansing_tool_backend.models.api_request_models.test.JTestQueryRequestModel;
+import com.sierra.log_cleansing_tool_backend.models.api_request_models.execution.JExecutionListRequestModel;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.service.destination.LogService;
 import com.sierra.log_cleansing_tool_backend.service.log_processing.ILogProcessingService;
 import com.sierra.log_cleansing_tool_backend.service.log_processing.LogProcessingUpperService;
+import com.sierra.log_cleansing_tool_backend.service.source.ISourceService;
+import com.sierra.log_cleansing_tool_backend.service.execution.IExecutionService;
 import com.sierra.log_cleansing_tool_backend.utility.JsonUtil;
 import com.sierra.log_cleansing_tool_backend.utility.QueryStringParser;
 import com.sierra.log_cleansing_tool_backend.utility.error_handler.ErrorCode;
@@ -34,22 +37,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+
 import org.elasticsearch.action.get.GetRequest;
 import org.elasticsearch.action.get.GetResponse;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.client.RestClientBuilder;
 import org.elasticsearch.client.RestClient;
-import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.client.RequestOptions;
-import org.elasticsearch.client.RequestOptions.Builder;
 import org.elasticsearch.client.Request;
-import org.elasticsearch.client.RestClient;
-import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import javax.net.ssl.SSLContext;
 import java.io.IOException;
-
 import java.util.Arrays;
 import java.util.Map;
 
@@ -63,6 +65,10 @@ public class TestController {
     ILogProcessingService logProcessingService;
     @Autowired
     private LogProcessingUpperService logProcessingUpperService;
+    @Autowired
+    private ISourceService sourceService;
+    @Autowired
+    private IExecutionService executionService;
 
     /**
      * Initialize Elasticsearch client
@@ -257,7 +263,7 @@ public class TestController {
     /**
      * Search documents using a dynamic query string
      */
-    private static void searchDocumentsWithQueryString(String index, String queryString, String startTime, String endTime) throws IOException {
+    private static void searchDocumentsWithQueryString(String index, String queryString, String startTime, String endTime, String fileName) throws IOException {
         try {
             // Define the search request for your index
             SearchRequest searchRequest = new SearchRequest(index);
@@ -302,17 +308,18 @@ public class TestController {
             SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
 
             // Process only the aggregations
-            processAggregations(searchResponse, "unique_file_name1");
+            processAggregations(searchResponse, fileName);
 
         } catch (IOException e) {
+            System.err.println("Elasticsearch IO Error: " + e.getMessage());
             e.printStackTrace();
-        } finally {
-            try {
-                client.close(); // Always close the client when done
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected error during search: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
         }
+        // Note: Don't close the client here as it's used for multiple queries
     }
 
     private static void searchDocuments2(String index) throws IOException {
@@ -504,16 +511,135 @@ public class TestController {
             // Initialize the client
             initializeElasticsearchClient();
             
+            // Create a unique filename for this request
+            String fileName = "query_" + System.currentTimeMillis();
+            
             // Use the new searchDocumentsWithQueryString method
             searchDocumentsWithQueryString(
                 request.getElasticSearchIndex(), 
                 request.getQueryString(), 
                 request.getStartTime(), 
-                request.getEndTime()
+                request.getEndTime(),
+                fileName
             );
             
             return JsonUtil.generateResponseEntity(true, "200", "Query executed successfully!", null);
         } catch (Exception ex) {
+            return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
+        }
+    }
+
+    /**
+     * Process log aggregations for the previous 10 minutes
+     * Designed to be called by a cronjob every 10 minutes
+     */
+    @GetMapping("/v1/log_processing_aggregations_upper_new")
+    public ResponseEntity<Map<String, Object>> processLogProcessingsUpper() {
+        try {
+            // Initialize the client
+            initializeElasticsearchClient();
+            
+            // Get all sources
+            ServiceResponseModal sourcesResponse = sourceService.getSources();
+            ObjectMapper objectMapper = new ObjectMapper();
+            objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+            
+            JsonNode sourcesRoot = objectMapper.valueToTree(sourcesResponse.getContent());
+            JsonNode sourcesArray = sourcesRoot.get("data");
+            
+            if (sourcesArray == null || !sourcesArray.isArray() || sourcesArray.size() == 0) {
+                return JsonUtil.generateResponseEntity(false, "404", "No sources found", null);
+            }
+            
+            // Get executions list
+            JExecutionListRequestModel executionListRequest = new JExecutionListRequestModel();
+            executionListRequest.offset = 0;
+            executionListRequest.limit = 100; // Get all executions
+            ServiceResponseModal executionsResponse = executionService.getExecutionList(executionListRequest);
+            
+            JsonNode executionsRoot = objectMapper.valueToTree(executionsResponse.getContent());
+            JsonNode executionsArray = executionsRoot.get("data");
+            
+            if (executionsArray == null || !executionsArray.isArray() || executionsArray.size() == 0) {
+                return JsonUtil.generateResponseEntity(false, "404", "No executions found", null);
+            }
+            
+            // Calculate previous 10 minutes
+            java.time.LocalDateTime now = java.time.LocalDateTime.now();
+            java.time.LocalDateTime tenMinutesAgo = now.minusMinutes(10);
+            
+            //String startTime = tenMinutesAgo.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+            //String endTime = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+            
+            String startTime = "2023-03-11";
+            String endTime = "2025-08-11";
+            
+            System.out.println("Processing for previous 10 minutes");
+            System.out.println("Time range: " + startTime + " to " + endTime);
+            
+            // Process each source
+            for (JsonNode source : sourcesArray) {
+                String elasticSearchIndex = source.get("elasticSearchIndex").asText();
+                String sourceName = source.get("name").asText();
+                
+                System.out.println("Processing source: " + sourceName + " with index: " + elasticSearchIndex);
+                
+                // Process each execution for this source
+                for (JsonNode execution : executionsArray) {
+                    String executionName = execution.get("name").asText();
+                    String queryString = execution.get("queryString").asText();
+                    
+                    if (queryString != null && !queryString.trim().isEmpty()) {
+                        System.out.println("Processing execution: " + executionName + " with query: " + queryString);
+                        
+                        try {
+                            System.out.println("=== Starting query execution ===");
+                            System.out.println("Index: " + elasticSearchIndex);
+                            System.out.println("Query: " + queryString);
+                            System.out.println("Time range: " + startTime + " to " + endTime);
+                            
+                            // Create a unique filename for this source and execution
+                            String currentTime = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+                            String fileName = sourceName + "_" + executionName + "_" + currentTime;
+                            
+                            // Execute the query for this source and execution
+                            searchDocumentsWithQueryString(elasticSearchIndex, queryString, startTime, endTime, fileName);
+                            
+                            System.out.println("=== Query execution completed successfully ===");
+                        } catch (Exception e) {
+                            System.err.println("=== ERROR DETAILS ===");
+                            System.err.println("Error processing execution " + executionName + " for source " + sourceName);
+                            System.err.println("Error message: " + e.getMessage());
+                            System.err.println("Error type: " + e.getClass().getSimpleName());
+                            e.printStackTrace();
+                            System.err.println("=== END ERROR DETAILS ===");
+                        }
+                    } else {
+                        // System.out.println("Skipping execution " + executionName + " - no query string available");
+                    }
+                }
+            }
+            
+            // Close the Elasticsearch client after all processing is done
+            try {
+                if (client != null) {
+                    client.close();
+                    System.out.println("Elasticsearch client closed successfully");
+                }
+            } catch (IOException e) {
+                System.err.println("Error closing Elasticsearch client: " + e.getMessage());
+            }
+            
+            return JsonUtil.generateResponseEntity(true, "200", "All sources and executions processed successfully!", null);
+        } catch (Exception ex) {
+            // Close the client even if there's an error
+            try {
+                if (client != null) {
+                    client.close();
+                }
+            } catch (IOException e) {
+                System.err.println("Error closing Elasticsearch client: " + e.getMessage());
+            }
             return JsonUtil.generateResponseEntity(false, String.valueOf(ErrorCode.UNIDENTIFIED_EXCEPTION), ex.getMessage(), null);
         }
     }
