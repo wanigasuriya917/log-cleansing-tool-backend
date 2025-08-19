@@ -568,11 +568,11 @@ public class TestController {
             java.time.LocalDateTime now = java.time.LocalDateTime.now();
             java.time.LocalDateTime tenMinutesAgo = now.minusMinutes(10);
             
-            //String startTime = tenMinutesAgo.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
-            //String endTime = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+            String startTime = tenMinutesAgo.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+            String endTime = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
             
-            String startTime = "2023-03-11";
-            String endTime = "2025-08-11";
+            // String startTime = "2023-03-11";
+            // String endTime = "2025-08-11";
             
             System.out.println("Processing for previous 10 minutes");
             System.out.println("Time range: " + startTime + " to " + endTime);
