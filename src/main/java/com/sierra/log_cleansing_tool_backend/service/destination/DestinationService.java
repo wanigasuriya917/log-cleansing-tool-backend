@@ -9,7 +9,12 @@ import com.sierra.log_cleansing_tool_backend.models.api_response_models.destinat
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.destination.JDestinationListResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.destination.JDestinationResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution.JExecutionListResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution.JExecutionListItemResponseModel;
 import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution.JExecutionResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution.JExecutionWithProcessingLogicsResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.execution.JExecutionWithProcessingLogicsListResponseModel;
+import com.sierra.log_cleansing_tool_backend.models.api_response_models.processing_logic.JProcessingLogicSimplifiedResponseModel;
+import com.sierra.log_cleansing_tool_backend.service.processing_logic.ProcessingLogicService;
 import com.sierra.log_cleansing_tool_backend.models.db_models.*;
 import com.sierra.log_cleansing_tool_backend.models.util.ServiceResponseModal;
 import com.sierra.log_cleansing_tool_backend.repository.*;
@@ -47,6 +52,10 @@ public class DestinationService<T> implements IDestinationService {
     private SourceRepository sourceRepository;
     @Autowired
     private DuplicateRemovalRepository duplicateRemovalRepository;
+    @Autowired
+    private ProcessingLogicRepository processingLogicRepository;
+    @Autowired
+    private ProcessingLogicService processingLogicService;
 
 
     /**
@@ -84,11 +93,28 @@ public class DestinationService<T> implements IDestinationService {
             objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
 
-            List<JExecutionResponseModel> executionListResponseModels = executions.stream()
-                    .map(el -> objectMapper.convertValue(el, JExecutionResponseModel.class))
+            List<JExecutionWithProcessingLogicsResponseModel> executionListResponseModels = executions.stream()
+                    .map(execution -> {
+                        JExecutionWithProcessingLogicsResponseModel executionModel = objectMapper.convertValue(execution, JExecutionWithProcessingLogicsResponseModel.class);
+                        
+                        // Get processing logics for this execution ordered by order_number
+                        Sort sort = Sort.by(Sort.Direction.ASC, "orderNumber");
+                        List<ProcessingLogic> processingLogics = processingLogicRepository.findByExecutionIdAndIsActive(execution.getId(), 1, sort);
+                        
+                        List<JProcessingLogicSimplifiedResponseModel> processingLogicModels = processingLogics.stream()
+                                .map(pl -> objectMapper.convertValue(pl, JProcessingLogicSimplifiedResponseModel.class))
+                                .collect(Collectors.toList());
+                        
+                        executionModel.processingLogics = processingLogicModels;
+                        
+                        // Build query string from processing logics
+                        String queryString = processingLogicService.buildQueryStringFromProcessingLogics(processingLogics);
+                        executionModel.queryString = queryString;
+                        return executionModel;
+                    })
                     .collect(Collectors.toList());
 
-            JExecutionListResponseModel executionListResponseModel = new JExecutionListResponseModel();
+            JExecutionWithProcessingLogicsListResponseModel executionListResponseModel = new JExecutionWithProcessingLogicsListResponseModel();
             executionListResponseModel.data = executionListResponseModels;
 
             return new ServiceResponseModal(true, executionListResponseModel, null, "");
