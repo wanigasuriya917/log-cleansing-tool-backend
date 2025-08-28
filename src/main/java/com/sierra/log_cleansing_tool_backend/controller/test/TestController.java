@@ -491,6 +491,22 @@ public class TestController {
         }
     }
 
+    // Method to write cronjob execution logs to a dedicated log file
+    private static void writeToLogFile(String logFileName, String logMessage) {
+        try {
+            String logFilePath = "logs/" + logFileName;
+            java.nio.file.Files.write(
+                java.nio.file.Paths.get(logFilePath), 
+                (logMessage + System.lineSeparator()).getBytes(), 
+                java.nio.file.StandardOpenOption.CREATE, 
+                java.nio.file.StandardOpenOption.APPEND
+            );
+        } catch (IOException e) {
+            System.err.println("Error writing to log file: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
     //    @GetMapping("/v1/log_processing_aggregations_upper")
 //    public ResponseEntity<Map<String, Object>> processLogProcessings() {
 //        try {
@@ -535,6 +551,12 @@ public class TestController {
      */
     @GetMapping("/v1/log_processing_aggregations_upper_new")
     public ResponseEntity<Map<String, Object>> processLogProcessingsUpper() {
+        // Log the start of execution
+        java.time.LocalDateTime executionStart = java.time.LocalDateTime.now();
+        String logMessage = "=== CRONJOB EXECUTION STARTED === " + executionStart.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        System.out.println(logMessage);
+        writeToLogFile("cronjob_execution.log", logMessage);
+        
         try {
             // Initialize the client
             initializeElasticsearchClient();
@@ -582,6 +604,11 @@ public class TestController {
             
             System.out.println("Processing for previous 10 minutes");
             System.out.println("Time range: " + startTime + " to " + endTime);
+            
+            // Log processing details
+            String processingDetails = "Processing " + sourcesArray.size() + " sources and " + executionsArray.size() + " executions";
+            System.out.println(processingDetails);
+            writeToLogFile("cronjob_execution.log", processingDetails);
             
             // Process each source
             for (JsonNode source : sourcesArray) {
@@ -636,8 +663,20 @@ public class TestController {
                 System.err.println("Error closing Elasticsearch client: " + e.getMessage());
             }
             
+            // Log successful completion
+            java.time.LocalDateTime executionEnd = java.time.LocalDateTime.now();
+            String successMessage = "=== CRONJOB EXECUTION COMPLETED SUCCESSFULLY === " + executionEnd.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+            System.out.println(successMessage);
+            writeToLogFile("cronjob_execution.log", successMessage);
+            
             return JsonUtil.generateResponseEntity(true, "200", "All sources and executions processed successfully!", null);
         } catch (Exception ex) {
+            // Log error
+            java.time.LocalDateTime errorTime = java.time.LocalDateTime.now();
+            String errorMessage = "=== CRONJOB EXECUTION FAILED === " + errorTime.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + " - Error: " + ex.getMessage();
+            System.err.println(errorMessage);
+            writeToLogFile("cronjob_execution.log", errorMessage);
+            
             // Close the client even if there's an error
             try {
                 if (client != null) {
