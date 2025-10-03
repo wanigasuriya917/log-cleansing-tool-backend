@@ -591,18 +591,18 @@ public class TestController {
             java.time.LocalDateTime tenMinutesAgo = now.minusMinutes(10);
             
             // Format dates properly for Elasticsearch @timestamp field
-            String startTime = tenMinutesAgo.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
-            String endTime = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+            // String startTime = tenMinutesAgo.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+            // String endTime = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
             
             // For testing with specific date range (uncomment if needed)
             // String startTime = "2024-09-04T00:00:00";
             // String endTime = "2024-09-04T23:59:59";
             
             // For testing with a broader range to see if data exists
-            // String startTime = "2024-01-01T00:00:00";
-            // String endTime = "2024-12-31T23:59:59";
+            String startTime = "2024-01-01T00:00:00";
+            String endTime = "2024-12-31T23:59:59";
             
-            System.out.println("Processing for previous 10 minutes");
+            System.out.println("Processing for TESTING with broad date range");
             System.out.println("Time range: " + startTime + " to " + endTime);
             
             // Log processing details
