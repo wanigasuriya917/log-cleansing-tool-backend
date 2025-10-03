@@ -600,7 +600,7 @@ public class TestController {
             
             // For testing with a broader range to see if data exists
             String startTime = "2024-01-01T00:00:00";
-            String endTime = "2024-12-31T23:59:59";
+            String endTime = "2025-12-31T23:59:59";
             
             System.out.println("Processing for TESTING with broad date range");
             System.out.println("Time range: " + startTime + " to " + endTime);
